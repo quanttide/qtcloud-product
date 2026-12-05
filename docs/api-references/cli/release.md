@@ -1,11 +1,21 @@
 # `qtcloud-product release` 命令行参考
 
-产品云在这一段（GitHub Release 已存在 → 应用商店可下载）里的全部操作入口。它管**产品层**：认起点、定策略、备材料、交接、读商店状态、验收、记录人工动作。
+产品云在这一段（GitHub Release 已存在 → 应用商店可下载）里的全部操作入口。它管**产品层**：认起点、定策略备材料、交接、卡点、验收，外加随时看现状。
 它**不负责**上传、晋升执行、CI 与门禁脚本实现——那些在 `qtcloud-devops`。
 
 ```text
 qtcloud-product release <subcommand> [args] [flags]
 ```
+
+五条命令，对应这条主线上的五个意图：
+
+| 命令 | 一次意图 | 身份 |
+|---|---|---|
+| `check` | 发布前看差什么（起点 / 策略 / 材料） | `[AI]` |
+| `ship` | 让某个渠道去某个版本（交接、补发、回退） | 前进 `[AI]`，回退 `[人]` |
+| `status` | 现在卡在哪（渠道状态 / 人工待办 / 渠道落后） | `[AI]` 只读 |
+| `confirm` | 替一件待办按回车 | `[人]` |
+| `verify` | 用户能不能下到这一版 | `[AI]` |
 
 ## 全局约定
 
@@ -13,234 +23,144 @@ qtcloud-product release <subcommand> [args] [flags]
 
 | 选项 | 说明 |
 |---|---|
-| `--json` | 输出机器可读 JSON，字段名与本文档一致；默认是人类可读文本 |
-| `--dry-run` | 只算不动：不写交接单、不落审核记录、不改变状态 |
+| `--json` | 机器可读；外层统一 `{ ok, command, version, data, errors, exit_code }` |
+| `--dry-run` | 只算不动：不建交接单、不落审核记录、不改状态 |
 | `--repo <path>` | 指定应用仓；缺省用当前目录所属仓 |
-| `--app <name>` | 指定应用名；缺省取 `<repo>/plans/*.yaml` 中唯一的 `app` |
-| `--quiet` | 只输出结论行（`pass` / `fail` / `state`），供脚本判定 |
+| `--app <name>` | 指定应用；缺省取 `plans/*.yaml` 中唯一的 `app` |
+| `--quiet` | 只输出结论行，供脚本判定 |
 
 ### 退出码
 
 | 码 | 含义 |
 |---|---|
 | `0` | 成功，或全部检查通过 |
-| `1` | 运行错误（认证失败、版本不存在、网络或服务不可用） |
-| `2` | 用法错误（未知子命令、缺少必填参数、互斥选项） |
-| `3` | 校验未通过：`intake` / `plan lint` / `manifest check` / `verify` 出现 `fail` |
-| `4` | 守卫拒绝：本应由人执行的动作被非交互或自动化身份触发 |
+| `1` | 运行错误（认证失败、版本不存在、服务不可用） |
+| `2` | 用法错误 |
+| `3` | 校验未通过（`check` / `verify` 出现 `fail`，或 `downloadable=false`） |
+| `4` | 守卫拒绝：应由人执行的动作被非交互或自动化身份触发 |
 
 ### 身份与守卫
 
-命令分两类：`[AI]` 与 `[人]`。标 `[人]` 的子命令（`approve`、`submit`、`resync`、`pin`）带执行守卫——非交互终端、或使用自动化令牌时一律退出 `4`，并提示「该动作需人工确认」。这不是可以绕过的选项，是产品边界。
+`confirm` 永远是 `[人]`；`ship --pin`（回退）也是 `[人]`。二者在执行守卫下：非交互终端或自动化令牌调用一律退出 `4`，不产生任何状态变更。
+
+**没有 `--force`、`--yes` 一类开关，也不会有。** 守卫按身份判定，不按参数判定——这是产品边界，不是可选项。
 
 ### 版本号
 
-所有子命令接受 `vX.Y.Z` 或 `latest`。`latest` 指该应用最近一个已发布的 GitHub Release。
+命令接受 `vX.Y.Z` 或 `latest`（该应用最近一个已发布 Release）。`ship --to-version` 除外，它必须是具体版本。
 
 ---
 
-## 1. `release intake`
+## 1. `check`
 
-认下起点：确认这个 Release 能不能作为这一段的开头。
+发布前把三件事一次看清：起点认不认、策略对不对、材料齐不齐。
 
 ```text
-qtcloud-product release intake <version> [--json]
+qtcloud-product release check <version>
+        [--scope artifact,policy,materials]   # 缺省 all
+        [--strict] [--json] [--quiet]
 ```
 
 `[AI]`
 
-**检查项**（三项全绿才进这一段）
+| scope | 查什么 | 通过判据 |
+|---|---|---|
+| `artifact` | 起点三项 | 下载地址公开不带登录、校验和与制品一致、文件名符合历史模式 |
+| `policy` | 策略文件与生效结果 | 无 error；同时回显 `defaults` 合并后的每个渠道配置 |
+| `materials` | 商店呈现 | metainfo 五项齐全、reverse-DNS id 与上游一致、打包级别声明与实际一致、权限逐项有理由、四步自测结论与测试边界齐 |
 
-| 项 | 判定 |
-|---|---|
-| `download_url` | 公开可达，不带登录、不带签名过期参数 |
-| `checksum` | 发布页声明的校验和与制品实际校验和一致 |
-| `naming` | 文件名符合该应用历史命名模式 |
+`--strict` 把 warning 当 error（CI 用）。
 
-**输出字段**：`version`、`artifact`（`name` / `bytes` / `sha256`）、`download_url`、`checks[]`（`id` / `state` / `detail`）。
+**输出字段**：`scope`、`checks[]`（`id` / `scope` / `state`（`pass` / `fail` / `skip`）/ `reason` / `hint`）、`policy_effective`（`--scope policy` 时给合并结果）。
 
-**退出码**：全绿 `0`；有 `fail` 为 `3`。
+**退出码**：全部 `pass` 或带理由的 `skip` 为 `0`；任一 `fail` 为 `3`。`skip` 无 `reason` 视为 `fail`。
 
 ```bash
-$ qtcloud-product release intake v0.3.0 --quiet
+$ qtcloud-product release check v0.3.0 --scope artifact --quiet
 pass
 ```
 
 ---
 
-## 2. `release plan lint`
+## 2. `ship`
 
-校验这一版的发布策略。
+让某个渠道去某个版本。三种用法共用一条命令：
+
+- **交接（前进）**：`ship <version>` —— 按策略把这一版交给 DevOps 云，自此刻起制品进商店由它保证。
+- **单渠道补发**：`ship <version> --channel snap` —— 只交一个渠道。
+- **回退钉版**：`ship <channel> --to-version <v> --pin` —— 把渠道钉回一个门禁通过的旧版本，`[人]` 执行。
 
 ```text
-qtcloud-product release plan lint [<version>] [--file <path>] [--json]
+qtcloud-product release ship <version> [--channel <name>] [--dry-run] [--json]
+qtcloud-product release ship <channel> --to-version <version> --pin --reason <text>
 ```
 
-`[AI]`
+**前置**：`check --scope all` 无 `fail`。任一不满足直接拒绝，并指出缺哪一步。
 
 **选项**
 
 | 选项 | 说明 |
 |---|---|
-| `--file` | 策略文件路径；缺省 `plans/<app>.yaml` |
-| `--strict` | 把 warning 当 error（CI 用） |
-
-**输出字段**：`app`、`file`、`errors[]`、`warnings[]`，每条含 `path`、`code`、`message`。
-
-**退出码**：无 error 为 `0`；有 error 为 `3`。
-
----
-
-## 3. `release plan show`
-
-回显生效策略——把 `defaults` 与本次 release 合并后的结果打出来，用来确认「实际会按什么执行」。
-
-```text
-qtcloud-product release plan show [<version>] [--json]
-```
-
-`[AI]`
-
-**输出字段**：`app`、`release`、`defaults`、`channels`（合并后的每个渠道配置）、`effective`（合并来源逐项标注）。
-
----
-
-## 4. `release manifest check`
-
-产品层材料检查：商店里要露出的东西齐不齐、诚不诚实。
-
-```text
-qtcloud-product release manifest check <version> [--channel <snap|flatpark|all>] [--json]
-```
-
-`[AI]`
-
-**检查分组**
-
-| 组 | 内容 | 归属 |
-|---|---|---|
-| B | metainfo 五项齐全、reverse-DNS id 与上游一致、打包级别声明与实际一致、权限逐项有理由、confinement 先 strict | 产品云 |
-| C | 四步自测结论、重启后设置持久化、可从上一版平滑升级 | 产品云备结论，DevOps 云执行时复跑 |
-
-A 组（制品硬门槛）不在本命令范围内——它在 `handoff` 前已由 `intake` 认下，执行侧由 DevOps 云复跑。
-
-**输出字段**：`items[]`，每项含 `code`、`group`、`state`（`pass` / `fail` / `skip`）、`reason`（`skip` 必填）、`hint`。
-
-**退出码**：全部 `pass` 或带理由的 `skip` 为 `0`；任一 `fail` 为 `3`。
-
----
-
-## 5. `release handoff`
-
-把这一版交给 DevOps 云：自此刻起，制品进商店由它保证。
-
-```text
-qtcloud-product release handoff <version> --to qtcloud-devops
-        [--channels snap,flatpark] [--dry-run] [--json]
-```
-
-`[AI]`
-
-**选项**
-
-| 选项 | 说明 |
-|---|---|
-| `--to` | 目标系统，目前仅 `qtcloud-devops` |
-| `--channels` | 只交接部分渠道；缺省按策略全量 |
+| `--channel` | 只对某渠道生效；缺省按策略全量 |
+| `--to-version` | 目标版本；仅 `--pin` 时使用 |
+| `--pin` | 回退钉版，方向必须显式写——不按版本高低猜 |
+| `--reason` | 回退与补发的理由，写入审核记录 |
 | `--dry-run` | 只打印交接单，不创建 |
 
-**前置**：`intake` 已过、`plan lint` 无 error、`manifest check` 无 fail。任一不满足直接拒绝并指出缺哪一步。
+**输出字段**：`handoff_id`、`channels[]`（`channel` / `from` / `expected_state`）、`created_at`。
 
-**输出字段**：`handoff_id`、`channels[]`（`channel` / `expected_state`）、`created_at`。
-
-**幂等**：同一 `version` 重复交接返回原 `handoff_id`，不产生第二张单；要改渠道先 `--channels` 重交并附 `--note`。
+**幂等**：同一 version 且渠道集合相同的重复交接，返回原 `handoff_id`，不产生第二张单。渠道集合变化时新建一张，并在输出里标 `superseded`。
 
 ---
 
-## 6. `release status`
+## 3. `status`
 
-读商店侧状态。数据来自 DevOps 云回报，不读本地日志。
-
-```text
-qtcloud-product release status [<version>] [--channel <name>] [--watch] [--json]
-```
-
-`[AI]`
-
-**状态线**：`intake → handed-off → uploading → in-store → downloadable`
-
-| 状态 | 含义 |
-|---|---|
-| `in-store` | 商店里已有这个版本，但未必对用户开放下载 |
-| `downloadable` | 用户能下载到——这一渠道才算完成 |
-
-**输出字段**：`version`、`channels[]`（`channel` / `revision` / `state` / `updated_at` / `detail`）。
-
-`--watch` 持续输出变化行直到全部 `downloadable` 或收到中断；`--json` 下每行一条 JSON。
-
----
-
-## 7. `release inbox`
-
-列出所有等人按回车的事。
+现在卡在哪。一次输出三段，默认全打。
 
 ```text
-qtcloud-product release inbox [--json] [--kind approve,submit]
+qtcloud-product release status [<version>] [--section channels,inbox,drift] [--watch] [--json]
 ```
 
 `[AI]`（只读）
 
-**输出字段**：`items[]`，每项含 `id`、`kind`（`approve` / `submit`）、`channel`、`version`、`reason`、`command`（可直接复制执行的那条命令）。
-
-**判据**：一处未处理时该渠道状态为 `blocked-on-human`，且不会被其他渠道的推进掩盖。
-
----
-
-## 8. `release approve`
-
-把候选版推成正式版。只由人执行。
-
-```text
-qtcloud-product release approve <version> --channel <name> [--note <text>]
-```
-
-`[人]` — 带执行守卫
-
-**前置**：该渠道当前处于候选状态，且门禁结论为全通过；`--note` 建议写明判断依据。
-
-**输出**：`channel`、`from`、`to`、`approved_by`、`at`；写入审核记录。
-
-**守卫行为**：非交互终端或自动化令牌调用时退出 `4`，不产生任何状态变更。
-
----
-
-## 9. `release submit`
-
-慢通道的正式提交（里程碑）。只由人执行。
-
-```text
-qtcloud-product release submit <version> --channel flatpark
-        --body-file <path> [--dry-run]
-```
-
-`[人]` — 带执行守卫
-
-**正文四项必填**
-
-| 项 | 要求 |
+| 段 | 内容 |
 |---|---|
-| 下载地址 | 公开可达 |
-| 权限与理由 | 逐项说明为什么需要 |
-| 测试边界 | 测了什么、没测什么 |
-| 截图来源 | 每张图能追溯出处 |
+| `channels` | 每渠道 `channel / revision / state / updated_at`；状态线 `intake → handed-off → uploading → in-store → downloadable` |
+| `inbox` | 等人按回车的事：`id / kind / channel / version / reason / command` |
+| `drift` | 各渠道当前版本与目标的差：`channel / current / expected / gap / policy` |
 
-**校验**：`--dry-run` 缺任一必填项时报错并逐条指出，不生成草稿；AI 只能产草稿（`--dry-run` 输出），不能执行正式提交。
+判据读两条：`in-store` 不等于发出去（商店里有这版，和用户能下到它不是一件事）；`policy: report` 表示落后只报告、不自动补。
 
-**输出**：`channel`、`pr_url`、`checks[]`。
+`--watch` 持续输出变化行，直到全部 `downloadable` 或收到中断；`--json` 下每行一条 JSON。
+
+**关键约束**：`inbox` 里的 `id` 是 `confirm` 的唯一入口——没有 id 就不能确认，这挡掉了「凭记忆 approve 一个版本」。
 
 ---
 
-## 10. `release verify`
+## 4. `confirm`
+
+替一件待办按回车。`[人]`，带执行守卫。
+
+```text
+qtcloud-product release confirm <item-id> [--body-file <path>] [--note <text>]
+```
+
+待办的 `kind` 决定它做什么：
+
+| kind | 动作 | 附件要求 |
+|---|---|---|
+| `approve` | 把候选版推成正式版 | `--note` 建议写明判断依据 |
+| `submit` | 慢通道的正式提交（里程碑） | `--body-file` 必填，正文四项缺一不可 |
+
+**慢通道正文四项**：下载地址公开可达、权限及理由逐项、测了什么与没测什么、每张截图能追到出处。缺任一项时命令报错并逐条指出，不落任何记录。
+
+**输出**：`item_id`、`kind`、`channel`、`from`、`to`、`pr_url`（`submit` 时）、`at`；写入审核记录。
+
+**守卫行为**：非交互终端或自动化身份调用退出 `4`，零状态变更。AI 可以起草正文（写进 `--body-file`），不能执行 `confirm`。
+
+---
+
+## 5. `verify`
 
 验收终点：用户能不能在商店里下载到这一版。
 
@@ -257,63 +177,38 @@ qtcloud-product release verify <version> [--channel <name>] [--json]
 
 **输出字段**：`downloadable`（布尔）、`channels[]`（`channel` / `downloadable` / `evidence[]`）。
 
-**退出码**：全部 `downloadable` 为 `0`；否则 `3`。只上传未验收，按没发处理。
+**退出码**：全部 `downloadable` 为 `0`，否则 `3`。只上传未验收，按没发处理。
 
 ---
 
-## 11. `release drift`
+## 附录 A：从旧命令迁移
 
-列出各渠道当前版本与目标的差。
+| 旧 | 新 |
+|---|---|
+| `intake` | `check --scope artifact` |
+| `plan lint` / `plan show` | `check --scope policy`（生效策略在输出里回显） |
+| `manifest check` | `check --scope materials` |
+| `handoff` | `ship <version>` |
+| `resync` | `ship <version> --channel <ch>` |
+| `pin` | `ship <ch> --to-version <v> --pin` |
+| `status` | `status --section channels` |
+| `inbox` | `status --section inbox` |
+| `drift` | `status --section drift` |
+| `approve` | `confirm <item-id>`（`kind: approve`） |
+| `submit` | `confirm <item-id> --body-file <path>`（`kind: submit`） |
+| `verify` | 不变 |
 
-```text
-qtcloud-product release drift [--json]
-```
-
-`[AI]`（只读）
-
-**输出字段**：`rows[]`（`channel` / `current` / `expected` / `gap` / `policy`）。`policy: report` 表示只报告不自动补。
-
----
-
-## 12. `release resync`
-
-补发某个落后渠道。产品决定，人来执行。
-
-```text
-qtcloud-product release resync <channel> [--to <version>]
-```
-
-`[人]` — 带执行守卫
-
-**默认**：`--to` 缺省取 plan 的期望版本。
-
-**输出**：`channel`、`from`、`to`、`handoff_id`（内部自动建一张交接单）。
-
----
-
-## 13. `release pin`
-
-把某渠道钉回一个通过门禁的旧版本（回退）。
-
-```text
-qtcloud-product release pin <channel> <version> [--reason <text>]
-```
-
-`[人]` — 带执行守卫
-
-**前置**：目标版本存在门禁通过的记录。
-
-**输出**：`channel`、`from`、`to`、`reason`、`at`；写入审核记录。
-
----
-
-## 附录：机器可读输出
-
-所有 `--json` 输出共享外层结构：
+## 附录 B：机器可读输出
 
 ```json
-{ "ok": true, "command": "manifest check", "version": "v0.3.0",
+{ "ok": true, "command": "check", "version": "v0.3.0",
   "data": { }, "errors": [], "exit_code": 0 }
 ```
 
-`ok` 与退出码一致：`ok=false` 时 `exit_code` 非零。脚本判定只读 `ok` 与 `exit_code`，不解析文本。
+脚本只读 `ok` 与 `exit_code`，不解析文本。`status --json` 的每行是一条同构 JSON。
+
+## 附录 C：不在这套命令里的东西
+
+- 打 tag、发制品、构建——上游的事。
+- `snapcraft` 上传、晋升执行、门禁脚本运行、CI 流水线——`qtcloud-devops` 的事。
+- 需要向人解释信任的那类申请沟通——不做，也不自动化。
