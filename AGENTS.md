@@ -38,7 +38,7 @@ src/studio/assets/data/
 ## 目录结构
 
 - `src/studio/assets/data/` — 种子数据（JSON，CLI 加工）
-- `src/provider/docs/`、`src/studio/docs/` — 两个 scope 的文档（各按 intro / user-guide / api-references / dev-guide 四分区）
+- `src/{cli,studio,provider,lite,site}/docs/` — 各 scope 的文档，一律按 intro / user-guide / api-references / dev-guide 四分区
 - `docs/` — 产品文档（MyST Markdown，发布到 GitHub Pages）
 - `src/studio/` — QtCloud Studio（Flutter 应用，渲染种子数据）
 - `src/provider/` — QtCloud Provider（Go 服务端，只读服务种子数据，结构对齐 qtcloud-secret）

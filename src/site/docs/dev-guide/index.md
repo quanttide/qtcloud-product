@@ -1,0 +1,30 @@
+# 实现与部署
+
+## 脚手架
+
+React 19 + Vite + TypeScript，与 `src/lite` 同构；当前只有首屏。
+
+```
+src/site/
+├── src/App.tsx        # 首屏（定位一句话 + 入口）
+├── src/main.tsx
+├── index.html
+└── vite.config.ts / vitest.config.ts
+```
+
+## 命令
+
+```bash
+npm run dev / build / lint / test / preview
+```
+
+## 部署
+
+推 `site/*` tag 触发 `.github/workflows/deploy-site.yml`：构建静态站 → 上传 OSS 桶 `qtcloud-product-site` → 刷新 CDN `product.cloud.quanttide.com`。桶与子域尚未开通。
+
+## 约束
+
+- 静态优先：不引入服务端读接口，不做实时状态
+- 三分钟原则：陌生人进来三句话内知道这是什么、下一步点哪
+- 入口地址单一登记处是 [api-references](../api-references/index.md)，页面与它同批改
+- 无障碍与移动优先：官网上很多访客在手机上打开

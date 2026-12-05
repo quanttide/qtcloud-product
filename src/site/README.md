@@ -2,6 +2,8 @@
 
 量潮产品云站点（site），基于 React + TypeScript + Vite 构建，脚手架对齐 qtclass-site。
 
+定位是官网：这是什么、能干什么、往哪去——按人分流到 Lite / 工作台 / 命令行 / 服务端 API。见 [docs/intro/index.md](docs/intro/index.md)。
+
 ## 开发
 
 ```bash
