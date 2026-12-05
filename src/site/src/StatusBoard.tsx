@@ -66,7 +66,7 @@ export default function StatusBoard({ compact = false }: { compact?: boolean }) 
       ) : (
         <svg viewBox="0 0 960 398">
           <g className="ver">
-            <rect x="0" y="8" width="268" height="104" rx="18" />
+            <rect x="0" y="8" width="316" height="104" rx="18" />
             <text className="verLabel" x="26" y="46">产品版本</text>
             <text className="verNum" x="24" y="90">v{product}</text>
           </g>

@@ -63,20 +63,20 @@ export default function ReleaseEngine({ compact = false }: { compact?: boolean }
           ))}
 
           {/* 未定的两支：虚线，不给编号 */}
-          <path className="ghost g1" d="M160 394 L160 410 L73 410 L73 426" />
-          <path className="ghost g2" d="M160 394 L160 410 L247 410 L247 426" />
-          <path className="ghost g3" d="M142 454 L178 454" />
+          <path className="ghost g1" d="M160 394 L160 410 L66 410 L66 426" />
+          <path className="ghost g2" d="M160 394 L160 410 L254 410 L254 426" />
+          <path className="ghost g3" d="M130 454 L190 454" />
           <circle className="qmark" cx="160" cy="454" r="13" />
           <text className="qglyph" x="160" y="460" textAnchor="middle">?</text>
 
           <g className="st win">
-            <rect className="card ghostCard" x="4" y={C_GHOST_Y} width="138" height="56" rx="14" />
-            <text className="name" x="73" y={C_GHOST_Y + 34} textAnchor="middle">Windows</text>
+            <rect className="card ghostCard" x="2" y={C_GHOST_Y} width="128" height="56" rx="14" />
+            <text className="name" x="66" y={C_GHOST_Y + 34} textAnchor="middle">Windows</text>
           </g>
 
           <g className="st mac">
-            <rect className="card ghostCard" x="178" y={C_GHOST_Y} width="138" height="56" rx="14" />
-            <text className="name" x="247" y={C_GHOST_Y + 34} textAnchor="middle">Mac</text>
+            <rect className="card ghostCard" x="190" y={C_GHOST_Y} width="128" height="56" rx="14" />
+            <text className="name" x="254" y={C_GHOST_Y + 34} textAnchor="middle">Mac</text>
           </g>
 
           {/* 人只在这一处过手 */}
