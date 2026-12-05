@@ -7,6 +7,9 @@ project:
   authors: []
   toc:
     - file: index.md
+    - title: 文档规范
+      children:
+        - file: README.md
     - title: 介绍（Intro）
       children:
         - file: intro/release.md

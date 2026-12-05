@@ -28,3 +28,22 @@
 - [ ] 与 Studio 交互闭环：拖拽修改的故事地图可回写用户故事文档
 - [ ] 领域仓库扫描：从 `docs/` 子模块（specification / handbook / tutorial）提取产品结构
 - [ ] 产品组合视图数据：manifest 之外的跨产品统计输出
+
+## 文档规范迁移（未排期）
+
+新规范正本见 `docs/README.md`：四分区（intro / user-guide / api-references / dev-guide）、互不复述、成稿不夹提问。旧的单一指南形态停止扩写，按下面顺序逐步归位。
+
+### 已完成
+
+- [x] `intro/release.md`：发布要不要两级审、平台扮演什么角色、平台与产品云分工
+- [x] `user-guide/release.md`：从 Release 已存在到商店可下载，前置 → 动作 → 验证
+- [x] `api-references/cli/release.md`：五条命令的签名、输出字段、退出码与旧→新迁移表
+- [x] `dev-guide/cli/release.md`：为什么五动词、为什么不做计划文件形态、守卫为何按身份判
+
+### 待迁
+
+- [ ] `dev-guide/positioning.md`：定位与核心设计——按新分区判断，产品意图进 `intro/`，实现层约束留 `dev-guide/`
+- [ ] `dev-guide/ideas.md`：想法记录——逐条判定是意图（`intro/`）还是待评估方案（`dev-guide/`），只留当前有效的
+- [ ] `dev-guide/architecture.md`：命名规范与数据流向——纯实现约束，留 `dev-guide/`，但需删掉与其他文档重复的部分
+- [ ] `dev-guide/prd/`：PRD 与用户故事——需要动作的部分沉到 `user-guide/`，决策依据留 `dev-guide/`
+- [ ] 全仓命令引用一致性检查：`qtcloud-product release` 五条命令在任何文档里不得出现旧名

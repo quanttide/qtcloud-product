@@ -22,6 +22,17 @@ cargo clippy -- -D warnings # 静态检查
 - 中文注释与中文输出
 - 每个公开函数附文档注释；测试覆盖解析、校验与门禁逻辑
 
+## 文档
+
+文档规范的正本在 `docs/README.md`，这里只列动手时的四条：
+
+- **先定分区再动笔**：`intro/`（要不要用）、`user-guide/`（照着做）、`api-references/`（怎么调用）、`dev-guide/`（为什么）。判断依据是先想清读者，再看内容回答哪个问题。
+- **参考与取舍分家**：签名、选项、输出字段、退出码进 `api-references/`；为什么这么设计进 `dev-guide/`。参考里解释原因、或 guide 里重复签名，都算写错。
+- **命令变动同批改三处**：`user-guide` 的引用、`api-references` 的定义、参考附录里的「旧 → 新」迁移表。少改一处，下一个人就会照着旧名敲。
+- **导航同批登记**：`docs/myst.yml` 的 `toc` 与 `dev-guide/README.md` 的入口列表一起更新，否则新文档线上点不到。
+
+改写或拆分既有文档时，先按 `docs/README.md` 的「覆盖前先认领原稿要点」做一遍，别直接覆盖。
+
 ## 提交规范
 
 - feat / fix / docs / refactor / chore 前缀，描述用中文
