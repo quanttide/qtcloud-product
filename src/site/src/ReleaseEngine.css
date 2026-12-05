@@ -1,16 +1,13 @@
 .engine {
-  position: relative;
   margin: 1.8rem 0 0;
-  padding: 0 0 2.6rem;
 }
 
-.canvas svg {
+.engine svg {
   width: 100%;
   height: auto;
   overflow: visible;
 }
 
-/* 站点卡片 */
 .st .card {
   fill: #fbfaf6;
   stroke: #ded8c9;
@@ -21,13 +18,7 @@
   font-size: 16px;
   font-weight: 800;
   fill: #3a4340;
-  transition: fill 0.8s ease;
-}
-
-.st .meta {
-  font-size: 12px;
-  font-weight: 600;
-  fill: #9a9384;
+  transition: fill 0.8s ease, opacity 0.8s ease;
 }
 
 .st .idx {
@@ -43,7 +34,6 @@
   transition: fill 0.8s ease, stroke 0.8s ease;
 }
 
-/* 连线：先是虚的，走到才实 */
 .wire {
   fill: none;
   stroke: #e2ddd0;
@@ -52,7 +42,7 @@
   transition: stroke 0.9s ease, stroke-dasharray 0.9s ease;
 }
 
-/* 逐幕点亮 */
+/* 幕一起，0 站亮 */
 .engine[data-phase='1'] .s0 .card,
 .engine[data-phase='2'] .s0 .card,
 .engine[data-phase='3'] .s0 .card,
@@ -71,7 +61,7 @@
 .engine[data-phase='4'] .s0 .idx,
 .engine[data-phase='5'] .s0 .idx { fill: #8a6f34; }
 
-/* 第 1 站 Web */
+/* 幕二：官网 */
 .engine[data-phase='2'] .w1,
 .engine[data-phase='3'] .w1,
 .engine[data-phase='4'] .w1,
@@ -92,7 +82,7 @@
 .engine[data-phase='4'] .s1 .idx,
 .engine[data-phase='5'] .s1 .idx { fill: #8a6f34; }
 
-/* 2.1 FlatPark */
+/* 幕三：FlatPark 在人工审 */
 .engine[data-phase='3'] .w2,
 .engine[data-phase='4'] .w2,
 .engine[data-phase='5'] .w2 { stroke: #cbbf9f; stroke-dasharray: 0; }
@@ -105,7 +95,27 @@
 .engine[data-phase='4'] .s21 .idx,
 .engine[data-phase='5'] .s21 .idx { fill: #8a6f34; }
 
-/* 2.2 Snap */
+.s21 .ring {
+  fill: none;
+  stroke: #c9a25f;
+  stroke-width: 2;
+  stroke-dasharray: 4 6;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.engine[data-phase='3'] .s21 .ring { opacity: 0.9; animation: spin 3s linear infinite; }
+.engine[data-phase='4'] .s21 .ring,
+.engine[data-phase='5'] .s21 .ring { opacity: 0; }
+
+@keyframes spin {
+  to { stroke-dashoffset: -40; }
+}
+
+.engine[data-phase='4'] .s21 .dot,
+.engine[data-phase='5'] .s21 .dot { fill: #b39a63; stroke: #b39a63; }
+
+/* 幕四：Snap */
 .engine[data-phase='4'] .w3,
 .engine[data-phase='5'] .w3 { stroke: #cbbf9f; stroke-dasharray: 0; }
 
@@ -118,27 +128,51 @@
 .engine[data-phase='4'] .s22 .idx,
 .engine[data-phase='5'] .s22 .idx { fill: #8a6f34; }
 
-/* 人工审：第三幕它在等，第四幕放行 */
-.review circle {
+/* 幕五：还发 Windows 与 Mac，先后没定——所以整组是虚线 */
+.ghost {
   fill: none;
-  stroke: #c9a25f;
+  stroke: #cdc6b5;
   stroke-width: 2;
-  stroke-dasharray: 4 6;
+  stroke-dasharray: 5 7;
   opacity: 0;
-  transition: opacity 0.6s ease;
+  transition: opacity 0.9s ease;
 }
 
-.engine[data-phase='3'] .review circle { opacity: 0.85; animation: spin 3s linear infinite; }
-.engine[data-phase='4'] .review circle,
-.engine[data-phase='5'] .review circle { opacity: 0; }
+.engine[data-phase='5'] .ghost { opacity: 1; }
 
-@keyframes spin {
-  to { stroke-dashoffset: -40; }
+.ghostCard {
+  stroke-dasharray: 7 7;
+  stroke: #d5cebd;
+  fill: #fcfbf7;
 }
 
-/* 幕四：FlatPark 过了，点也亮 */
-.engine[data-phase='4'] .s21 .dot,
-.engine[data-phase='5'] .s21 .dot { fill: #b39a63; stroke: #b39a63; }
+.engine[data-phase='5'] .win .card,
+.engine[data-phase='5'] .mac .card { opacity: 1; }
+
+.engine[data-phase='5'] .win .name,
+.engine[data-phase='5'] .mac .name { fill: #7d7669; }
+
+.win .card, .mac .card { opacity: 0.55; }
+
+.qmark {
+  fill: #f3efe4;
+  stroke: #cdc6b5;
+  stroke-width: 1.5;
+  stroke-dasharray: 4 5;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+
+.qglyph {
+  font-size: 14px;
+  font-weight: 800;
+  fill: #a49b88;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+
+.engine[data-phase='5'] .qmark,
+.engine[data-phase='5'] .qglyph { opacity: 1; }
 
 /* 人的光标：只在人工审那一站出现一次 */
 .cursor {
@@ -151,29 +185,9 @@
 .engine[data-phase='3'] .cursor { opacity: 1; transform: translate(452px, 342px); }
 .engine[data-phase='4'] .cursor { opacity: 0; transform: translate(452px, 342px); }
 
-.caption {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  margin: 0;
-  font-size: 0.98rem;
-  font-weight: 700;
-  color: #8a7b57;
-}
-
-.replay {
-  position: absolute;
-  right: 0;
-  bottom: -0.25rem;
-  padding: 0.25rem 0.7rem;
-  border: 1px solid #e4e0d6;
-  border-radius: 999px;
-  background: #fff;
-  color: #8a938f;
-  font-size: 0.75rem;
-  cursor: pointer;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .st .card, .st .dot, .st .idx, .wire, .review circle, .cursor { transition: none; animation: none; }
+  .st .card, .st .dot, .st .idx, .wire, .s21 .ring, .cursor, .ghost, .qmark, .qglyph {
+    transition: none;
+    animation: none;
+  }
 }

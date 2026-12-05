@@ -1,26 +1,16 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import './ReleaseEngine.css'
 
-// 我们的发布顺序：0 出制品 → 1 Web 上线 → 2.1 FlatPark 人工审 → 2.2 Snap
-const CAPTIONS = [
-  '',
-  '先出这一版',
-  'Web 先上：自家官网，最快',
-  '再走 Linux 这条线',
-  '先过人工审这一关',
-  '最后上 Snap，四端都在线',
-]
+// 图自己说话：确定的四站用实线，还没定先后的两端用虚线
 const PHASES = 5
-const DUR = 2300
+const DUR = 1900
 
 export default function ReleaseEngine() {
   const [phase, setPhase] = useState(0)
-  const box = useRef<HTMLDivElement>(null)
 
-  // 整页只有这一个东西：进页面就开演，不用等滚动
   useEffect(() => {
     const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
-    const id = window.setTimeout(() => setPhase(still ? PHASES : 1), 500)
+    const id = window.setTimeout(() => setPhase(still ? PHASES : 1), 450)
     return () => window.clearTimeout(id)
   }, [])
 
@@ -31,76 +21,71 @@ export default function ReleaseEngine() {
   }, [phase])
 
   return (
-    <div className="engine" data-phase={phase} ref={box}>
-      <div
-        className="canvas"
-        role="img"
-        aria-label="我们的一步步发布：第 0 站出制品；第 1 站 Web 直接上线官网；第 2.1 站过 FlatPark 人工审；第 2.2 站上 Snap；四端全部在线"
-      >
-        <svg viewBox="0 0 920 392">
-          {/* 0 站：制品 */}
-          <g className="st s0">
-            <rect className="card" x="24" y="176" width="190" height="92" rx="16" />
-            <text className="idx" x="46" y="206">0</text>
-            <text className="name" x="119" y="212" textAnchor="middle">GitHub Release</text>
-            <text className="meta" x="119" y="238" textAnchor="middle">这一版已经打包好</text>
-            <circle className="dot" cx="119" cy="256" r="7" />
-          </g>
+    <div
+      className="engine"
+      data-phase={phase}
+      role="img"
+      aria-label="发布顺序：第 0 站 GitHub Release 出制品；第 1 站官网先上；第 2.1 站 FlatPark 真人审一遍；第 2.2 站 Snap。之后 Windows 与 Mac 都要发，但谁先谁后还没定"
+    >
+      <svg viewBox="0 0 968 392">
+        {/* 0 站 */}
+        <g className="st s0">
+          <rect className="card" x="20" y="152" width="182" height="88" rx="16" />
+          <text className="idx" x="40" y="182">0</text>
+          <text className="name" x="111" y="200" textAnchor="middle">GitHub Release</text>
+          <circle className="dot" cx="111" cy="222" r="7" />
+        </g>
 
-          {/* 连线 */}
-          <path className="wire w1" d="M214 200 C280 200, 300 122, 366 122" />
-          <path className="wire w2" d="M214 244 C280 244, 300 302, 366 302" />
-          <path className="wire w3" d="M556 302 L672 302" />
+        {/* 确定的连线 */}
+        <path className="wire w1" d="M202 178 C258 178, 250 96, 296 96" />
+        <path className="wire w2" d="M202 216 C258 216, 250 296, 296 296" />
+        <path className="wire w3" d="M466 296 L520 296" />
 
-          {/* 1 站：Web（优先） */}
-          <g className="st s1">
-            <rect className="card" x="366" y="76" width="190" height="92" rx="16" />
-            <text className="idx" x="388" y="106">1</text>
-            <text className="name" x="461" y="112" textAnchor="middle">官网</text>
-            <text className="meta" x="461" y="138" textAnchor="middle">自己发，直接上线</text>
-            <circle className="dot" cx="461" cy="156" r="7" />
-          </g>
+        {/* 1 站 */}
+        <g className="st s1">
+          <rect className="card" x="296" y="52" width="170" height="88" rx="16" />
+          <text className="idx" x="316" y="82">1</text>
+          <text className="name" x="381" y="100" textAnchor="middle">官网</text>
+          <circle className="dot" cx="381" cy="122" r="7" />
+        </g>
 
-          {/* 2.1 站：FlatPark（人工审） */}
-          <g className="st s21">
-            <rect className="card" x="366" y="256" width="190" height="92" rx="16" />
-            <text className="idx" x="388" y="286">2.1</text>
-            <text className="name" x="461" y="292" textAnchor="middle">FlatPark</text>
-            <text className="meta" x="461" y="318" textAnchor="middle">真人审一遍</text>
-            <circle className="dot" cx="461" cy="336" r="7" />
-            <g className="wait">
-              <circle cx="461" cy="302" r="0" />
-            </g>
-          </g>
+        {/* 2.1 站 */}
+        <g className="st s21">
+          <rect className="card" x="296" y="252" width="170" height="88" rx="16" />
+          <text className="idx" x="316" y="282">2.1</text>
+          <text className="name" x="381" y="300" textAnchor="middle">FlatPark</text>
+          <circle className="dot" cx="381" cy="322" r="7" />
+          <circle className="ring" cx="381" cy="300" r="30" />
+        </g>
 
-          {/* 2.2 站：Snap（快审） */}
-          <g className="st s22">
-            <rect className="card" x="672" y="256" width="190" height="92" rx="16" />
-            <text className="idx" x="694" y="286">2.2</text>
-            <text className="name" x="767" y="292" textAnchor="middle">Snap</text>
-            <text className="meta" x="767" y="318" textAnchor="middle">机器审，最快</text>
-            <circle className="dot" cx="767" cy="336" r="7" />
-          </g>
+        {/* 2.2 站 */}
+        <g className="st s22">
+          <rect className="card" x="520" y="252" width="170" height="88" rx="16" />
+          <text className="idx" x="540" y="282">2.2</text>
+          <text className="name" x="605" y="300" textAnchor="middle">Snap</text>
+          <circle className="dot" cx="605" cy="322" r="7" />
+        </g>
 
-          {/* 人工审的转圈：只在 2.1 等着时出现 */}
-          <g className="review">
-            <circle cx="461" cy="292" r="22" />
-          </g>
+        {/* 未定的两支：虚线，不给编号 */}
+        <path className="ghost g1" d="M690 296 L730 296 L730 190 L756 190" />
+        <path className="ghost g2" d="M730 296 L730 306 L756 306" />
+        <path className="ghost g3" d="M840 228 L840 264" />
+        <circle className="qmark" cx="840" cy="246" r="13" />
+        <text className="qglyph" x="840" y="252" textAnchor="middle">?</text>
 
-          {/* 人的光标：只在这一站出现一次 */}
-          <path className="cursor" d="M0 0 l0 20 l5 -4 l4 8 l4 -2 l-4 -8 l6 0 z" />
-        </svg>
-      </div>
+        <g className="st win">
+          <rect className="card ghostCard" x="756" y="152" width="168" height="76" rx="14" />
+          <text className="name" x="840" y="197" textAnchor="middle">Windows</text>
+        </g>
 
-      <p className="caption" aria-live="polite">
-        {CAPTIONS[Math.min(phase, PHASES)]}
-      </p>
+        <g className="st mac">
+          <rect className="card ghostCard" x="756" y="264" width="168" height="76" rx="14" />
+          <text className="name" x="840" y="309" textAnchor="middle">Mac</text>
+        </g>
 
-      {phase >= PHASES && (
-        <button className="replay" type="button" onClick={() => setPhase(1)}>
-          再看一遍
-        </button>
-      )}
+        {/* 人只在这一处过手 */}
+        <path className="cursor" d="M0 0 l0 20 l5 -4 l4 8 l4 -2 l-4 -8 l6 0 z" />
+      </svg>
     </div>
   )
 }
