@@ -8,6 +8,13 @@
   overflow: visible;
 }
 
+/* 窄屏紧凑版：320 单位的图放大不超过 420px，字号始终在可读区间 */
+.engine svg.compact {
+  display: block;
+  max-width: 420px;
+  margin-inline: auto;
+}
+
 .st .card {
   fill: #fbfaf6;
   stroke: #ded8c9;
@@ -190,4 +197,14 @@
     transition: none;
     animation: none;
   }
+}
+
+/* 紧凑版：光标跟到 FlatPark 卡的右下角 */
+.engine.compact .cursor {
+  transform: translate(254px, 296px);
+}
+
+.engine.compact[data-phase='3'] .cursor,
+.engine.compact[data-phase='4'] .cursor {
+  transform: translate(270px, 290px);
 }

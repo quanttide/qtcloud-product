@@ -47,3 +47,7 @@
 - `docs/` — 产品文档（主文档）
 - `docs/stories/` — 用户故事事实源
 - `assets/data/` — 种子数据（CLI 加工、Studio 渲染）
+
+## 版本号
+
+产品级版本在主仓 `VERSION`，判据与分期见 [docs/dev-guide/versions.md](docs/dev-guide/versions.md)。

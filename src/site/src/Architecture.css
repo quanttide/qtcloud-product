@@ -8,6 +8,13 @@
   overflow: visible;
 }
 
+/* 窄屏紧凑版：320 单位的图放大不超过 420px，字号始终在可读区间 */
+.arch svg.compact {
+  display: block;
+  max-width: 420px;
+  margin-inline: auto;
+}
+
 .layer {
   opacity: 0;
   animation: rise 0.75s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;

@@ -22,8 +22,8 @@ describe('官网首屏', () => {
 
   it('状态：整体版本与五个组件各自的进度', () => {
     const { container } = render(<App />)
-    expect(screen.getByRole('img', { name: /产品状态：整体版本 v0.1.0/ })).toBeInTheDocument()
-    expect(screen.getByText('v0.1.0')).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: /产品状态：整体版本 v0.1.0-beta.5/ })).toBeInTheDocument()
+    expect(screen.getByText('v0.1.0-beta.5')).toBeInTheDocument()
     for (const t of ['官网', '工作台', '服务端', '命令行', '小程序']) {
       expect(screen.getAllByText(t).length).toBeGreaterThan(0)
     }

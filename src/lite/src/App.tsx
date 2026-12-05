@@ -9,11 +9,11 @@ type Part = { name: string; scope: string; ver: string; stage: number }
 type Station = { no: string; name: string; state: string; at: string | null }
 type Product = { id: string; name: string }
 
-const STAGES = ['设计', '骨架', '预览', '上线']
+const STAGES = ['设计', '实现', '验收', '上线']
 const STATE_TEXT: Record<string, string> = { done: '已发', waiting: '等人审', pending: '未发' }
 
 const ver = versions as { generatedAt: string; product: string; parts: Part[] }
-const rel = release as { updatedAt: string; version: string; stations: Station[]; note: string }
+const rel = release as { updatedAt: string; stations: Station[]; note: string }
 const list = products as Product[]
 
 function useRoute() {
@@ -130,7 +130,7 @@ function ReleaseInfo({ product }: { product: Product }) {
         <span aria-hidden="true">‹</span>
       </a>
       <header className="head">
-        <h1>{rel.version}</h1>
+        <h1>{ver.product}</h1>
         <p className="verdict big">{rel.note}</p>
       </header>
 

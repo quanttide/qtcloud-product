@@ -8,6 +8,13 @@
   overflow: visible;
 }
 
+/* 窄屏紧凑版：320 单位的图放大不超过 420px，字号始终在可读区间 */
+.board svg.compact {
+  display: block;
+  max-width: 420px;
+  margin-inline: auto;
+}
+
 .ver rect {
   fill: #fbf8f2;
   stroke: #e4ddc9;

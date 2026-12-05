@@ -8,9 +8,9 @@ const OUTS = [path.join(SRC, 'site/src/data/versions.json'), path.join(SRC, 'lit
 
 const STAGE_NOTE = {
   site: '4 上线 · 有线上地址 product.cloud.quanttide.com',
-  studio: '3 预览 · Flutter 界面代码在，未发布',
-  provider: '3 预览 · Go handler 与测试在，未部署',
-  cli: '2 骨架 · release 四动词调用即返回「尚未实现」',
+  studio: '3 验收 · Flutter 界面代码在，未发布',
+  provider: '3 验收 · Go handler 与测试在，未部署',
+  cli: '2 实现 · release 四动词调用即返回「尚未实现」',
   lite: '4 上线 · 有线上地址 lite.product.cloud.quanttide.com',
 }
 
@@ -29,7 +29,8 @@ const parts = [
   { name: '小程序', scope: 'lite', ver: grab(path.join(SRC, 'lite/package.json'), /"version":\s*"([^"]+)"/), stage: 4 },
 ]
 
-const payload = { generatedAt: new Date().toISOString(), product: '0.1.0', parts, stageNote: STAGE_NOTE }
+const product = read(path.join(SRC, '..', 'VERSION')).trim()
+const payload = { generatedAt: new Date().toISOString(), product, parts, stageNote: STAGE_NOTE }
 for (const out of OUTS) {
   fs.mkdirSync(path.dirname(out), { recursive: true })
   fs.writeFileSync(out, JSON.stringify(payload, null, 2) + '\n', 'utf8')
