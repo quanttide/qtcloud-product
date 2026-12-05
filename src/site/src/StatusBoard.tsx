@@ -8,7 +8,7 @@ const PARTS = [
   { name: '工作台', scope: 'studio', ver: '0.1.0-beta.3', stage: 3 },
   { name: '服务端', scope: 'provider', ver: '0.1.0', stage: 3 },
   { name: '命令行', scope: 'cli', ver: '0.1.0', stage: 2 },
-  { name: '小程序', scope: 'lite', ver: '0.1.0', stage: 2 },
+  { name: 'Lite', scope: 'lite', ver: '0.1.0-beta.1', stage: 3 },
 ]
 
 const COL_X = 400
@@ -22,7 +22,7 @@ export default function StatusBoard() {
     <div
       className="board"
       role="img"
-      aria-label="产品状态：整体版本 v0.1.0；官网已在线上，工作台与服务端到了预览，命令行与小程序还在骨架阶段"
+      aria-label="产品状态：整体版本 v0.1.0；官网已上线，工作台、服务端与 Lite 到了预览，命令行还在骨架阶段"
     >
       <svg viewBox="0 0 960 398">
         {/* 整体版本 */}

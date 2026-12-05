@@ -1,22 +1,90 @@
+/* 手机优先：单列，一屏一个结论 */
 .page {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
-  gap: 12px;
-  width: min(760px, 100%);
+  width: min(30rem, 100%);
   margin: 0 auto;
-  padding: 0 1.1rem;
+  padding: 1.6rem 1.1rem 2.4rem;
+  min-height: 100vh;
 }
 
-.page h1 {
-  font-size: 32px;
-  font-weight: 700;
+.head {
+  padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--line);
 }
 
-.page p {
-  font-size: 16px;
-  line-height: 1.7;
-  color: var(--ink-soft);
+.eyebrow {
+  font-size: 0.76rem;
+  letter-spacing: 0.16em;
+  color: #8b8574;
+}
+
+.head h1 {
+  margin: 0.35rem 0 0;
+  font-size: 2.4rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #3f4a45;
+}
+
+.seen {
+  margin-top: 0.25rem;
+  font-size: 0.78rem;
+  color: #9aa29c;
+}
+
+.parts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.parts li {
+  padding: 1rem 0;
+  border-bottom: 1px solid #eceef0;
+}
+
+.line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.pname {
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: #2b332f;
+}
+
+.pver {
+  font-size: 0.78rem;
+  color: #9aa29c;
+}
+
+.track {
+  display: flex;
+  gap: 4px;
+  margin-top: 0.55rem;
+}
+
+.seg {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: #e8ebee;
+}
+
+.seg.on {
+  background: #cbbf9f;
+}
+
+.stage {
+  margin-top: 0.4rem;
+  font-size: 0.8rem;
+  color: #8b8574;
+}
+
+footer {
+  margin-top: 1.8rem;
+  font-size: 0.8rem;
+  color: #9aa29c;
 }

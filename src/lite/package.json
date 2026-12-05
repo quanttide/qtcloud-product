@@ -1,6 +1,6 @@
 {
   "name": "qtcloud-product-lite",
-  "version": "0.1.0",
+  "version": "0.1.0-beta.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,7 +8,11 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "test": "vitest run",
-    "preview": "vite preview --host 0.0.0.0"
+    "preview": "vite preview --host 0.0.0.0",
+    "gen:data": "node scripts/gen-products.mjs",
+    "predev": "npm run gen:data",
+    "prebuild": "npm run gen:data",
+    "pretest": "npm run gen:data"
   },
   "dependencies": {
     "react": "^19.2.6",
