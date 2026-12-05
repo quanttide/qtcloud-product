@@ -1,115 +1,41 @@
 .page {
-  max-width: 62rem;
+  max-width: 60rem;
   margin: 0 auto;
-  padding: 4rem 1.5rem 6rem;
+  padding: 5rem 1.5rem 5rem;
   color: #20272a;
 }
 
-.hero {
-  max-width: 40rem;
-}
-
 .brand {
-  margin: 0 0 2.2rem;
-  font-size: 0.85rem;
+  margin: 0 0 1.6rem;
+  font-size: 0.82rem;
   letter-spacing: 0.18em;
   color: #7a8a85;
 }
 
-.hero h1 {
-  margin: 0;
-  font-size: clamp(1.9rem, 4.6vw, 3.2rem);
-  line-height: 1.22;
+.top h1 {
+  margin: 0 0 0.6rem;
+  font-size: clamp(1.7rem, 3.8vw, 2.6rem);
+  line-height: 1.25;
   font-weight: 800;
   letter-spacing: -0.01em;
 }
 
-.advice {
-  margin: 1.5rem 0 0;
-  padding: 1rem 1.3rem;
-  border-left: 3px solid #b39a63;
-  background: #fbf8f2;
-  border-radius: 0 0.8rem 0.8rem 0;
-}
-
-.advice .tag {
-  display: block;
-  margin-bottom: 0.4rem;
-  font-size: 0.72rem;
-  letter-spacing: 0.12em;
-  color: #9a8552;
-}
-
-.advice p {
-  margin: 0;
-  font-size: 1rem;
-  line-height: 1.7;
-}
-
-.doors {
-  margin: 3.5rem 0 0;
-}
-
-.doors ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 0.85rem;
-}
-
-.doors li {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 1rem 1.1rem;
-  border: 1px solid #e4e0d6;
-  border-radius: 0.9rem;
-  background: #fff;
-}
-
-.gateIcon {
-  width: 26px;
-  height: 26px;
-  flex: 0 0 auto;
-  fill: none;
-  stroke: #b39a63;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.doors strong {
-  font-size: 0.98rem;
-  font-weight: 700;
-}
-
-.doors .hint {
-  margin-left: auto;
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  color: #9a8552;
+@media (max-width: 40rem) {
+  .page {
+    padding: 2.2rem 1rem 2rem;
+  }
+  .brand {
+    margin-bottom: 1rem;
+  }
+  footer {
+    margin-top: 2rem;
+  }
 }
 
 footer {
-  margin-top: 4rem;
-  padding-top: 1.4rem;
+  margin-top: 3.5rem;
+  padding-top: 1.2rem;
   border-top: 1px solid #e4e0d6;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   color: #8a938f;
-}
-
-@media (min-width: 60rem) {
-  .doors ul {
-    grid-template-columns: repeat(4, 1fr);
-  }
-  .doors li {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.55rem;
-  }
-  .doors .hint {
-    margin-left: 0;
-  }
 }
