@@ -4,13 +4,10 @@ import products from './data/products.json'
 import versions from './data/versions.json'
 import release from './data/release.json'
 
-// 渐进式披露：产品列表 → 一个产品的结构 → 它的发布情况。一页只回答一件事。
+// 渐进式披露 + 视觉优先：环 → 阶梯 → 轨道。一页一个视觉重点。
 type Part = { name: string; scope: string; ver: string; stage: number }
 type Station = { no: string; name: string; state: string; at: string | null }
 type Product = { id: string; name: string }
-
-const STAGES = ['设计', '骨架', '预览', '上线']
-const STATE_TEXT: Record<string, string> = { done: '已发', waiting: '等人审', pending: '未发' }
 
 const ver = versions as { generatedAt: string; product: string; parts: Part[] }
 const rel = release as { updatedAt: string; version: string; stations: Station[]; note: string }
@@ -29,54 +26,72 @@ function useRoute() {
 
 const doneCount = rel.stations.filter((s) => s.state === 'done').length
 
+/** 第一层的视觉重点：一个环，弧长就是这一版走了几站 */
+function Ring({ done, total }: { done: number; total: number }) {
+  const r = 17
+  const c = 2 * Math.PI * r
+  const filled = (done / total) * c
+  return (
+    <svg className="ring" viewBox="0 0 44 44" aria-hidden="true">
+      <circle className="ringBase" cx="22" cy="22" r={r} />
+      <circle
+        className="ringArc"
+        cx="22"
+        cy="22"
+        r={r}
+        strokeDasharray={`${filled} ${c}`}
+        transform="rotate(-90 22 22)"
+      />
+    </svg>
+  )
+}
+
 function ProductList() {
   return (
     <>
       <header className="head">
         <h1>产品</h1>
       </header>
-      <ul className="list">
+      <ul className="plist">
         {list.map((p) => (
           <li key={p.id}>
             <a href={`#/p/${p.id}`}>
               <span className="nm">{p.name}</span>
-              <span className="sub">
-                {rel.version} · 已发 {doneCount}/{rel.stations.length} 站
-              </span>
-              <span className="chev" aria-hidden="true">›</span>
+              <Ring done={doneCount} total={rel.stations.length} />
             </a>
           </li>
         ))}
       </ul>
-      <footer>点开一个产品，看它现在到哪一步。</footer>
     </>
   )
 }
 
 function ProductDetail({ product }: { product: Product }) {
+  const top = Math.max(...ver.parts.map((p) => p.stage))
   return (
     <>
-      <a className="back" href="#/">‹ 产品</a>
+      <a className="back" href="#/" aria-label="返回产品">
+        <span aria-hidden="true">‹</span>
+      </a>
       <header className="head">
         <h1>{product.name}</h1>
-        <p className="seen">{ver.product} · 五个组件</p>
       </header>
 
-      <ul className="list tight">
+      {/* 第二层的视觉重点：阶梯。柱高就是走到哪一步 */}
+      <div className="stairs" role="img" aria-label="各组件进度：官网已上线，工作台、服务端与 Lite 在预览，命令行在骨架">
         {ver.parts.map((p) => (
-          <li key={p.scope}>
-            <div className="row">
-              <span className="nm">{p.name}</span>
-              <span className="pver">{p.ver}</span>
-              <span className="pstage">{STAGES[Math.max(0, p.stage - 1)]}</span>
+          <div className="col" key={p.scope}>
+            <div className="barWrap">
+              <div className="bar" style={{ height: `${(p.stage / top) * 100}%` }} />
             </div>
-          </li>
+            <span className="cname">{p.name}</span>
+          </div>
         ))}
-      </ul>
+      </div>
 
       <a className="next" href={`#/p/${product.id}/release`}>
-        看发布情况
-        <span aria-hidden="true">›</span>
+        <span className="nextLabel">发布情况</span>
+        <span className="nextArrow" aria-hidden="true">›</span>
       </a>
     </>
   )
@@ -85,26 +100,29 @@ function ProductDetail({ product }: { product: Product }) {
 function ReleaseInfo({ product }: { product: Product }) {
   return (
     <>
-      <a className="back" href={`#/p/${product.id}`}>‹ {product.name}</a>
+      <a className="back" href={`#/p/${product.id}`} aria-label="返回产品结构">
+        <span aria-hidden="true">‹</span>
+      </a>
       <header className="head">
-        <p className="eyebrow">最近一版</p>
         <h1>{rel.version}</h1>
-        <p className="seen">截至 {rel.updatedAt}</p>
       </header>
 
-      <ol className="stations">
+      {/* 第三层的视觉重点：轨道。走到哪一站，圆点就实到哪一站 */}
+      <ol className="track">
         {rel.stations.map((s) => (
-          <li key={s.no} className={`st ${s.state}`}>
-            <span className="no">{s.no}</span>
+          <li key={s.no} className={`stop ${s.state}`}>
+            <span className="node">
+              {s.state === 'done' && (
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M6 12.5l4 4 8-9" />
+                </svg>
+              )}
+            </span>
             <span className="nm">{s.name}</span>
-            <span className="badge">{STATE_TEXT[s.state] ?? s.state}</span>
-            <span className="at">{s.at ?? '—'}</span>
           </li>
         ))}
       </ol>
-
-      <p className="note">{rel.note}</p>
-      <footer>要看细节、要动手，去工作台。</footer>
+      <p className="seen">截至 {rel.updatedAt}</p>
     </>
   )
 }
@@ -117,7 +135,9 @@ function viewFor(hash: string) {
   if (!product) {
     return (
       <>
-        <a className="back" href="#/">‹ 产品</a>
+        <a className="back" href="#/" aria-label="返回产品">
+          <span aria-hidden="true">‹</span>
+        </a>
         <p className="note">没有这个产品。</p>
       </>
     )

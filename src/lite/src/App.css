@@ -1,4 +1,4 @@
-/* 手机优先：一页只回答一件事 */
+/* 手机优先：一页一个视觉重点，文字只留标识 */
 .page {
   width: min(30rem, 100%);
   margin: 0 auto;
@@ -7,166 +7,228 @@
 }
 
 .head {
-  padding-bottom: 0.9rem;
-  border-bottom: 1px solid var(--line);
-}
-
-.eyebrow {
-  font-size: 0.74rem;
-  letter-spacing: 0.16em;
-  color: #8b8574;
+  display: flex;
+  align-items: baseline;
+  min-height: 2.2rem;
 }
 
 .head h1 {
   margin: 0;
-  font-size: 1.8rem;
+  font-size: 1.5rem;
   font-weight: 800;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
   color: #3f4a45;
 }
 
-.seen {
-  margin-top: 0.28rem;
-  font-size: 0.76rem;
-  color: #9aa29c;
-}
-
-/* 一级：产品列表 */
-.list {
-  list-style: none;
-  margin: 0.6rem 0 0;
-  padding: 0;
-}
-
-.list li + li {
-  border-top: 1px solid #eceef0;
-}
-
-.list a {
-  display: grid;
-  grid-template-columns: 1fr auto;
+.back {
+  display: inline-flex;
   align-items: center;
-  gap: 0.2rem 0.6rem;
-  padding: 1.05rem 0;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  margin: 0 0 0.6rem -0.4rem;
+  font-size: 1.3rem;
+  color: #b3aca0;
 }
 
-.list .nm {
-  font-size: 1.06rem;
+/* ── 一层：产品行 + 环 ── */
+.plist {
+  list-style: none;
+  margin: 1.4rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.plist a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.35rem 1.15rem;
+  background: #fff;
+  border: 1px solid #efece4;
+  border-radius: 1.1rem;
+}
+
+.plist .nm {
+  font-size: 1.12rem;
   font-weight: 800;
   color: #2b332f;
 }
 
-.list .sub {
-  grid-column: 1 / 2;
-  font-size: 0.76rem;
-  color: #9aa29c;
+.ring {
+  width: 56px;
+  height: 56px;
+  flex: 0 0 auto;
 }
 
-.list .chev {
-  grid-row: 1 / 3;
-  font-size: 1.3rem;
-  color: #c9d0ce;
+.ringBase {
+  fill: none;
+  stroke: #eeeae0;
+  stroke-width: 4;
 }
 
-/* 二级：组件行 */
-.list.tight a,
-.list.tight .row {
-  display: grid;
-  grid-template-columns: 1fr auto auto;
-  align-items: baseline;
-  gap: 0.6rem;
-  padding: 0.62rem 0;
+.ringArc {
+  fill: none;
+  stroke: #b39a63;
+  stroke-width: 4;
+  stroke-linecap: round;
 }
 
-.pver {
-  font-size: 0.74rem;
-  color: #9aa29c;
+/* ── 二层：阶梯 ── */
+.stairs {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.5rem;
+  height: 13rem;
+  margin: 2.2rem 0 0;
+  padding: 0 0.2rem;
+  border-bottom: 1px solid #e6e1d4;
 }
 
-.pstage {
-  font-size: 0.74rem;
-  color: #8b8574;
-  min-width: 2.4rem;
-  text-align: right;
+.col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
 }
 
-/* 下一层入口 */
+.barWrap {
+  width: 100%;
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.bar {
+  width: 62%;
+  max-width: 2.4rem;
+  border-radius: 6px 6px 2px 2px;
+  background: linear-gradient(180deg, #d8cba7 0%, #c2b087 100%);
+}
+
+.cname {
+  margin-top: 0.55rem;
+  padding-bottom: 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #6d7a74;
+  white-space: nowrap;
+}
+
+/* 下一层入口：一条可点的带子，不是按钮式的说明 */
 .next {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 1.6rem;
-  padding: 0.95rem 1.05rem;
-  border: 1px solid #e4ddc9;
+  margin-top: 2rem;
+  padding: 1rem 1.15rem;
   border-radius: 0.9rem;
-  background: #fbf8f2;
-  font-size: 0.98rem;
+  background: #f7f3e9;
+}
+
+.nextLabel {
+  font-size: 1rem;
   font-weight: 800;
   color: #6f5f3a;
 }
 
-.back {
-  display: inline-block;
-  margin-bottom: 0.8rem;
-  font-size: 0.84rem;
-  color: #8b8574;
+.nextArrow {
+  font-size: 1.2rem;
+  color: #c0b190;
 }
 
-/* 三级：四站进度 */
-.stations {
+/* ── 三层：轨道 ── */
+.track {
   list-style: none;
-  margin: 0.9rem 0 0;
-  padding: 0;
+  margin: 1.8rem 0 0;
+  padding: 0 0 0 0.2rem;
 }
 
-.st {
-  display: grid;
-  grid-template-columns: 2.1rem 1fr auto auto;
+.stop {
+  position: relative;
+  display: flex;
   align-items: center;
-  gap: 0.6rem;
-  padding: 0.78rem 0;
-  border-bottom: 1px solid #eceef0;
+  gap: 0.9rem;
+  padding: 0 0 2.5rem 0;
 }
 
-.no {
-  font-size: 0.72rem;
-  font-weight: 800;
-  color: #b3aca0;
+/* 竖线：已走过的实，没到的虚 */
+.stop::before {
+  content: '';
+  position: absolute;
+  left: 0.83rem;
+  top: 1.8rem;
+  bottom: 0.2rem;
+  width: 2px;
+  background: repeating-linear-gradient(180deg, #e2ddd0 0 4px, transparent 4px 8px);
 }
 
-.st .nm {
-  font-size: 0.98rem;
+.stop.done::before {
+  background: #d8cba7;
+}
+
+.stop:last-child {
+  padding-bottom: 0;
+}
+
+.stop:last-child::before {
+  display: none;
+}
+
+.node {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px dashed #d5cebd;
+}
+
+.stop.done .node {
+  background: #b39a63;
+  border: 2px solid #b39a63;
+}
+
+.node svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.stop .nm {
+  font-size: 1.02rem;
   font-weight: 800;
   color: #2b332f;
 }
 
-.badge {
-  font-size: 0.72rem;
-  font-weight: 700;
-  padding: 0.15rem 0.48rem;
-  border-radius: 999px;
-  background: #f4f5f6;
+.stop:not(.done) .nm {
   color: #a7aeb3;
 }
 
-.st.done .badge {
-  background: #eee6d3;
-  color: #8a6f34;
-}
-
-.at {
+.seen {
+  margin-top: 0.6rem;
+  padding-left: 2.65rem;
   font-size: 0.72rem;
   color: #b3aca0;
 }
 
 .note {
-  margin-top: 0.8rem;
   font-size: 0.8rem;
-  color: #9aa29c;
-}
-
-footer {
-  margin-top: 1.6rem;
-  font-size: 0.78rem;
   color: #9aa29c;
 }
