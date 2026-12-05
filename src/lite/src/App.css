@@ -1,4 +1,4 @@
-/* 手机优先：一页一个视觉重点，文字只留标识 */
+/* 一层一个结论 + 一个视觉重点；基本信息留着，但不散乱 */
 .page {
   width: min(30rem, 100%);
   margin: 0 auto;
@@ -7,17 +7,29 @@
 }
 
 .head {
-  display: flex;
-  align-items: baseline;
-  min-height: 2.2rem;
+  padding-bottom: 0.9rem;
 }
 
 .head h1 {
   margin: 0;
-  font-size: 1.5rem;
+  font-size: 1.55rem;
   font-weight: 800;
   letter-spacing: -0.01em;
   color: #3f4a45;
+}
+
+/* 结论句：每层最重要的一行，比正文重、比标题轻 */
+.verdict {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #8b8574;
+}
+
+.verdict.big {
+  font-size: 0.95rem;
+  color: #6f5f3a;
 }
 
 .back {
@@ -26,15 +38,15 @@
   justify-content: center;
   width: 2rem;
   height: 2rem;
-  margin: 0 0 0.6rem -0.4rem;
+  margin: 0 0 0.4rem -0.4rem;
   font-size: 1.3rem;
   color: #b3aca0;
 }
 
-/* ── 一层：产品行 + 环 ── */
+/* ── 一层：卡片 + 环 ── */
 .plist {
   list-style: none;
-  margin: 1.4rem 0 0;
+  margin: 0.8rem 0 0;
   padding: 0;
   display: flex;
   flex-direction: column;
@@ -46,7 +58,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 1.35rem 1.15rem;
+  padding: 1.2rem 1.15rem;
   background: #fff;
   border: 1px solid #efece4;
   border-radius: 1.1rem;
@@ -77,57 +89,66 @@
   stroke-linecap: round;
 }
 
-/* ── 二层：阶梯 ── */
-.stairs {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 0.5rem;
-  height: 13rem;
-  margin: 2.2rem 0 0;
-  padding: 0 0.2rem;
-  border-bottom: 1px solid #e6e1d4;
+/* ── 二层：五点阵列表 ── */
+.parts {
+  list-style: none;
+  margin: 0.6rem 0 0;
+  padding: 0;
 }
 
-.col {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
+.parts li {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
   align-items: center;
-  justify-content: flex-end;
-  height: 100%;
+  gap: 0.55rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid #f1eee6;
 }
 
-.barWrap {
-  width: 100%;
-  flex: 1;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
+.parts .nm {
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: #2b332f;
 }
 
-.bar {
-  width: 62%;
-  max-width: 2.4rem;
-  border-radius: 6px 6px 2px 2px;
-  background: linear-gradient(180deg, #d8cba7 0%, #c2b087 100%);
+.pver {
+  font-size: 0.7rem;
+  color: #b3aca0;
 }
 
-.cname {
-  margin-top: 0.55rem;
-  padding-bottom: 0.35rem;
+.dots {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.dots i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #eeeae0;
+}
+
+.dots i.on {
+  background: #c2b087;
+}
+
+.pstage {
+  min-width: 2.1rem;
   font-size: 0.72rem;
   font-weight: 700;
-  color: #6d7a74;
-  white-space: nowrap;
+  text-align: right;
+  color: #9a9384;
 }
 
-/* 下一层入口：一条可点的带子，不是按钮式的说明 */
+.pstage.s4 {
+  color: #8a6f34;
+}
+
 .next {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 2rem;
+  margin-top: 1.8rem;
   padding: 1rem 1.15rem;
   border-radius: 0.9rem;
   background: #f7f3e9;
@@ -147,25 +168,25 @@
 /* ── 三层：轨道 ── */
 .track {
   list-style: none;
-  margin: 1.8rem 0 0;
-  padding: 0 0 0 0.2rem;
+  margin: 1rem 0 0;
+  padding: 0;
 }
 
 .stop {
   position: relative;
-  display: flex;
+  display: grid;
+  grid-template-columns: 1.75rem 1fr auto auto;
   align-items: center;
-  gap: 0.9rem;
-  padding: 0 0 2.5rem 0;
+  gap: 0.7rem;
+  padding: 0 0 1.5rem 0;
 }
 
-/* 竖线：已走过的实，没到的虚 */
 .stop::before {
   content: '';
   position: absolute;
   left: 0.83rem;
   top: 1.8rem;
-  bottom: 0.2rem;
+  bottom: 0.15rem;
   width: 2px;
   background: repeating-linear-gradient(180deg, #e2ddd0 0 4px, transparent 4px 8px);
 }
@@ -190,7 +211,6 @@
   justify-content: center;
   width: 1.75rem;
   height: 1.75rem;
-  flex: 0 0 auto;
   border-radius: 50%;
   background: #fff;
   border: 2px dashed #d5cebd;
@@ -212,23 +232,37 @@
 }
 
 .stop .nm {
-  font-size: 1.02rem;
+  font-size: 1rem;
   font-weight: 800;
   color: #2b332f;
 }
 
 .stop:not(.done) .nm {
+  color: #9aa29c;
+}
+
+.st-state {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #8a6f34;
+}
+
+.stop:not(.done) .st-state {
   color: #a7aeb3;
 }
 
+.at {
+  font-size: 0.7rem;
+  color: #b3aca0;
+}
+
 .seen {
-  margin-top: 0.6rem;
-  padding-left: 2.65rem;
+  margin-top: 1rem;
   font-size: 0.72rem;
   color: #b3aca0;
 }
 
 .note {
-  font-size: 0.8rem;
+  font-size: 0.84rem;
   color: #9aa29c;
 }

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T10:56:36.500Z",
+  "generatedAt": "2026-12-05T11:05:02.164Z",
   "product": "0.1.0",
   "parts": [
     {
@@ -29,7 +29,7 @@
     {
       "name": "Lite",
       "scope": "lite",
-      "ver": "0.1.0-beta.4",
+      "ver": "0.1.0-beta.5",
       "stage": 3
     }
   ],
