@@ -1,0 +1,57 @@
+.arch {
+  margin: 1.4rem 0 0;
+}
+
+.arch svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.layer {
+  opacity: 0;
+  animation: rise 0.75s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+.band {
+  fill: #fcfbf7;
+  stroke: #e6e1d4;
+}
+
+.tick {
+  fill: #cbbf9f;
+}
+
+.layerName {
+  font-size: 15px;
+  font-weight: 800;
+  fill: #4a544f;
+}
+
+.pill {
+  fill: #fff;
+  stroke: #ded8c9;
+}
+
+.pillText {
+  font-size: 13px;
+  font-weight: 600;
+  fill: #5c665f;
+}
+
+.down {
+  fill: none;
+  stroke: #d9d2c1;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  marker-end: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer { animation: none; opacity: 1; }
+}

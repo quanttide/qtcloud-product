@@ -1,13 +1,21 @@
 import './App.css'
+import Architecture from './Architecture'
 import ReleaseEngine from './ReleaseEngine'
 
 function App() {
   return (
     <main className="page">
-      <header className="top">
-        <h1>量潮产品云 Studio 怎么一步一步发</h1>
-      </header>
-      <ReleaseEngine />
+      <h1>量潮产品云 Studio</h1>
+
+      <section>
+        <h2>产品架构</h2>
+        <Architecture />
+      </section>
+
+      <section>
+        <h2>产品发布</h2>
+        <ReleaseEngine />
+      </section>
     </main>
   )
 }
