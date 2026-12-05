@@ -1,166 +1,182 @@
 .stage {
   position: relative;
   margin: 2rem 0 0;
-  padding: 1rem 0 3.2rem;
+  padding: 0.5rem 0 3rem;
 }
 
-.stageInner {
-  position: relative;
-}
-
-.road {
+.board {
   width: 100%;
   height: auto;
   overflow: visible;
 }
 
-/* 轴：先是断的虚线，连上之后变实 */
-.axis {
+.origin rect {
+  fill: #f6f4ee;
+  stroke: #ded8c9;
+}
+
+.origin text {
+  font-size: 13px;
+  font-weight: 700;
+  fill: #8b8574;
+}
+
+.bus {
+  fill: none;
   stroke: #e2ddd0;
   stroke-width: 2;
   stroke-dasharray: 6 8;
-  transition: stroke-dasharray 1s ease, stroke 1s ease;
+  transition: stroke-dasharray 0.9s ease, stroke 0.9s ease;
 }
 
-.stage[data-phase='2'] .axis,
-.stage[data-phase='3'] .axis,
-.stage[data-phase='4'] .axis,
-.stage[data-phase='5'] .axis {
+.stage[data-phase='2'] .bus,
+.stage[data-phase='3'] .bus,
+.stage[data-phase='4'] .bus,
+.stage[data-phase='5'] .bus {
   stroke-dasharray: 0;
   stroke: #ddd7c8;
 }
 
-/* 走完的部分 */
-.done {
-  stroke: #b39a63;
-  stroke-width: 2.5;
-  stroke-linecap: round;
-  transition: x2 1.6s cubic-bezier(0.22, 0.61, 0.36, 1);
+/* 目的地卡片：整组位移 */
+.dest {
+  transition: transform 1.15s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.7s ease;
 }
 
-.stage[data-phase='3'] .done { x2: 520px; }
-.stage[data-phase='5'] .done { x2: 856px; }
+.stage[data-phase='2'] .d1,
+.stage[data-phase='3'] .d1,
+.stage[data-phase='4'] .d1,
+.stage[data-phase='5'] .d1 { transform: translateX(64px) !important; }
 
-/* 四段渠道：第一幕各段错位、松散 */
-.seg rect {
-  fill: #f6f4ee;
+.stage[data-phase='2'] .d2,
+.stage[data-phase='3'] .d2,
+.stage[data-phase='4'] .d2,
+.stage[data-phase='5'] .d2 { transform: translateX(352px) !important; }
+
+.stage[data-phase='2'] .d3,
+.stage[data-phase='3'] .d3,
+.stage[data-phase='4'] .d3,
+.stage[data-phase='5'] .d3 { transform: translateX(640px) !important; }
+
+.dest .card {
+  fill: #fbfaf6;
   stroke: #ded8c9;
-  transition: transform 0.9s cubic-bezier(0.22, 0.61, 0.36, 1), fill 0.7s ease, stroke 0.7s ease, opacity 0.7s ease;
+  transition: fill 0.7s ease, stroke 0.7s ease;
 }
 
-.seg circle {
-  fill: #fff;
-  stroke: #cbbf9f;
-  transition: fill 0.7s ease, stroke 0.7s ease, opacity 0.7s ease, r 0.6s ease;
+.dest .name {
+  font-size: 17px;
+  font-weight: 800;
+  fill: #3a4340;
 }
 
-.segLabel {
-  font-size: 13px;
-  font-weight: 700;
+.dest .tag {
+  font-size: 12px;
+  font-weight: 600;
+  fill: #9a9384;
+}
+
+.dest .bullet {
+  fill: #efeade;
+  stroke: #ded8c9;
+  transition: fill 0.7s ease, stroke 0.7s ease;
+}
+
+.dest .order {
+  font-size: 12px;
+  font-weight: 800;
   fill: #8b8574;
-  transition: fill 0.7s ease, opacity 0.7s ease;
+  opacity: 0;
+  transition: opacity 0.6s ease;
 }
 
-/* 幕一：断开、错位 */
-.stage[data-phase='1'] .s1 rect { transform: translateY(-14px) scaleX(0.78); }
-.stage[data-phase='1'] .s2 rect { transform: translateY(10px) scaleX(0.86); }
-.stage[data-phase='1'] .s3 rect { transform: translateY(-8px) scaleX(0.72); }
-.stage[data-phase='1'] .s4 rect { transform: translateY(14px) scaleX(0.8); }
-.stage[data-phase='1'] .s1 circle,
-.stage[data-phase='1'] .s2 circle,
-.stage[data-phase='1'] .s3 circle,
-.stage[data-phase='1'] .s4 circle { opacity: 0.25; }
-
-/* 幕三：机器接手，前两段点亮 */
-.stage[data-phase='3'] .s1 rect,
-.stage[data-phase='3'] .s2 rect,
-.stage[data-phase='5'] .s1 rect,
-.stage[data-phase='5'] .s2 rect { fill: #fdfaf3; stroke: #cbbf9f; }
-
-.stage[data-phase='3'] .s1 circle,
-.stage[data-phase='3'] .s2 circle,
-.stage[data-phase='5'] .s1 circle,
-.stage[data-phase='5'] .s2 circle { fill: #b39a63; stroke: #b39a63; }
-
-/* 幕四：景深——其余退后，只留正式这一段 */
-.stage[data-phase='4'] .s1,
-.stage[data-phase='4'] .s2,
-.stage[data-phase='4'] .s4 { opacity: 0.24; }
-
-.stage[data-phase='4'] .seg.held rect,
-.stage[data-phase='5'] .seg.held rect {
-  fill: #b39a63;
-  stroke: #b39a63;
+.dest .state {
+  fill: #e8e3d6;
+  stroke: #ded8c9;
+  transition: fill 0.7s ease, stroke 0.7s ease, opacity 0.6s ease;
 }
 
-.stage[data-phase='4'] .seg.held circle,
-.stage[data-phase='5'] .seg.held circle {
-  fill: #fff;
-  stroke: #fff;
+.stage[data-phase='2'] .order,
+.stage[data-phase='3'] .order,
+.stage[data-phase='4'] .order,
+.stage[data-phase='5'] .order { opacity: 1; }
+
+.stage[data-phase='2'] .bullet,
+.stage[data-phase='3'] .bullet,
+.stage[data-phase='4'] .bullet,
+.stage[data-phase='5'] .bullet { fill: #fff; stroke: #cbbf9f; }
+
+/* 第三幕：前两端已落地 */
+.stage[data-phase='3'] .d1 .state,
+.stage[data-phase='4'] .d1 .state,
+.stage[data-phase='5'] .d1 .state,
+.stage[data-phase='3'] .d2 .state,
+.stage[data-phase='4'] .d2 .state,
+.stage[data-phase='5'] .d2 .state { fill: #b39a63; stroke: #b39a63; }
+
+/* 第四幕：这一端在等人工审，其余不受阻 */
+.stage[data-phase='4'] .d3 .state { opacity: 0; }
+
+.review {
+  opacity: 0;
+  transition: opacity 0.7s ease;
 }
 
-.stage[data-phase='4'] .seg.held rect { animation: breathe 2.4s ease-in-out infinite; }
-
-.stage[data-phase='4'] .seg.held .segLabel,
-.stage[data-phase='5'] .seg.held .segLabel { fill: #8a6f34; }
-
-@keyframes breathe {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.78; }
+.review circle {
+  fill: none;
+  stroke: #c9a25f;
+  stroke-width: 2;
+  stroke-dasharray: 3 4;
 }
 
-/* 幕五：全亮 */
-.stage[data-phase='5'] .s4 rect { fill: #fdfaf3; stroke: #cbbf9f; }
-.stage[data-phase='5'] .s4 circle { fill: #b39a63; stroke: #b39a63; }
+.review path {
+  fill: none;
+  stroke: #c9a25f;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
 
-/* 疑问：只在幕一存在，连成一条之后消失 */
+.stage[data-phase='4'] .review { opacity: 1; }
+.stage[data-phase='5'] .review { opacity: 0; }
+
+/* 第五幕：三端全落地 */
+.stage[data-phase='5'] .dest .card { fill: #fdfaf3; stroke: #cbbf9f; }
+.stage[data-phase='5'] .d3 .state { opacity: 1; fill: #b39a63; stroke: #b39a63; }
+
+.deps path {
+  fill: none;
+  stroke: #cbbf9f;
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+.stage[data-phase='3'] .deps path,
+.stage[data-phase='4'] .deps path,
+.stage[data-phase='5'] .deps path { opacity: 0.75; }
+
 .ask {
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 700;
   fill: #a9a294;
   opacity: 0;
-  transition: opacity 0.7s ease, transform 0.8s ease;
+  transition: opacity 0.7s ease;
 }
 
 .stage[data-phase='1'] .ask { opacity: 1; }
-.stage[data-phase='2'] .ask,
-.stage[data-phase='3'] .ask,
-.stage[data-phase='4'] .ask,
-.stage[data-phase='5'] .ask { opacity: 0; }
 
-/* 终点 */
-.outlet circle {
-  fill: none;
-  stroke: #d9d2c1;
-  stroke-width: 1.6;
-  transition: stroke 0.8s ease, fill 0.8s ease;
-}
-
-.outlet path {
-  fill: none;
-  stroke: #d9d2c1;
-  stroke-width: 2;
-  stroke-linecap: round;
-  transition: stroke 0.8s ease;
-}
-
-.stage[data-phase='5'] .outlet circle { fill: #b39a63; stroke: #b39a63; }
-.stage[data-phase='5'] .outlet path { stroke: #fff; }
-
-/* 人的光标：整片只出现两次 */
 .cursor {
   fill: #20272a;
   opacity: 0;
-  transform: translate(120px, 210px);
-  transition: transform 1.5s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.5s ease;
+  transform: translate(120px, 250px);
+  transition: transform 1.4s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.5s ease;
 }
 
-.stage[data-phase='2'] .cursor { opacity: 1; transform: translate(700px, 128px); }
-.stage[data-phase='3'] .cursor { opacity: 0; transform: translate(700px, 128px); }
-.stage[data-phase='4'] .cursor { opacity: 1; transform: translate(505px, 216px); }
-.stage[data-phase='5'] .cursor { opacity: 0; transform: translate(505px, 216px); }
+.stage[data-phase='2'] .cursor { opacity: 1; transform: translate(700px, 246px); }
+.stage[data-phase='3'] .cursor { opacity: 0; transform: translate(700px, 246px); }
+.stage[data-phase='4'] .cursor { opacity: 1; transform: translate(724px, 240px); }
+.stage[data-phase='5'] .cursor { opacity: 0; transform: translate(724px, 240px); }
 
-/* 字幕 */
 .caption {
   position: absolute;
   left: 0;
@@ -168,7 +184,6 @@
   margin: 0;
   font-size: 0.95rem;
   font-weight: 700;
-  letter-spacing: 0.02em;
   color: #8a7b57;
 }
 
@@ -186,8 +201,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .axis, .done, .seg rect, .seg circle, .segLabel, .ask, .cursor, .outlet circle, .outlet path {
-    transition: none;
-  }
-  .stage[data-phase='4'] .seg.held rect { animation: none; }
+  .bus, .dest, .dest .card, .dest .bullet, .dest .order, .dest .state,
+  .deps path, .ask, .cursor, .review { transition: none; }
 }

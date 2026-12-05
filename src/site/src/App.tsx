@@ -67,7 +67,7 @@ function App() {
 
       <section className="advice" aria-label="它会这样提醒">
         <span className="tag">它会这样提醒你</span>
-        <p>建议这一版先发预览版，观察一天再动正式版。</p>
+        <p>建议先发 Snap——它审核最快；官网跟上；FlatPark 等这一版稳了再提。</p>
       </section>
 
       <section className="doors" aria-label="从哪进入">
