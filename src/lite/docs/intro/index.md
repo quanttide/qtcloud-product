@@ -1,6 +1,6 @@
-# Lite 是什么
+# 小程序是什么
 
-`src/lite` 是量潮产品云的手机端只读镜像（React + Vite + TypeScript）。
+`src/lite` 是量潮产品云的小程序，手机上的只读镜像（React + Vite + TypeScript）。
 
 ## 它替谁回答什么问题
 

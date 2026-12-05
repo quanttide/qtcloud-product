@@ -33,10 +33,12 @@ const total = rel.stations.length
 /** 每一层的结论：一句话，说这一层看下来是什么结果 */
 const productVerdict = `已发 ${doneCount} 站，还差 ${total - doneCount} 站`
 const partsVerdict = (() => {
-  const hi = ver.parts.reduce((a, b) => (b.stage > a.stage ? b : a))
-  const lo = ver.parts.reduce((a, b) => (b.stage < a.stage ? b : a))
-  if (hi.stage === lo.stage) return `五个组件都在${STAGES[hi.stage - 1]}`
-  return `${hi.name}已${STAGES[hi.stage - 1]}；${lo.name}还在${STAGES[lo.stage - 1]}`
+  const top = Math.max(...ver.parts.map((p) => p.stage))
+  const bottom = Math.min(...ver.parts.map((p) => p.stage))
+  if (top === bottom) return `五个组件都在${STAGES[top - 1]}`
+  const hi = ver.parts.filter((p) => p.stage === top).map((p) => p.name).join('、')
+  const lo = ver.parts.filter((p) => p.stage === bottom).map((p) => p.name).join('、')
+  return `${hi}已${STAGES[top - 1]}；${lo}还在${STAGES[bottom - 1]}`
 })()
 
 function Ring({ done, total: all }: { done: number; total: number }) {

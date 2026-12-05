@@ -24,12 +24,12 @@ describe('官网首屏', () => {
     const { container } = render(<App />)
     expect(screen.getByRole('img', { name: /产品状态：整体版本 v0.1.0/ })).toBeInTheDocument()
     expect(screen.getByText('v0.1.0')).toBeInTheDocument()
-    for (const t of ['官网', '工作台', '服务端', '命令行', 'Lite']) {
+    for (const t of ['官网', '工作台', '服务端', '命令行', '小程序']) {
       expect(screen.getAllByText(t).length).toBeGreaterThan(0)
     }
     expect(container.querySelectorAll('.row')).toHaveLength(5)
-    // 已达的段：4+3+3+2+3 = 15
-    expect(container.querySelectorAll('.seg.on')).toHaveLength(15)
+    // 已达的段：4+3+3+2+4 = 16
+    expect(container.querySelectorAll('.seg.on')).toHaveLength(16)
   })
 
   it('发布：四站与未定两端', () => {

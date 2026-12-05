@@ -11,7 +11,7 @@ const STAGE_NOTE = {
   studio: '3 预览 · Flutter 界面代码在，未发布',
   provider: '3 预览 · Go handler 与测试在，未部署',
   cli: '2 骨架 · release 四动词调用即返回「尚未实现」',
-  lite: '3 预览 · 第一屏可本地运行，未接服务端',
+  lite: '4 上线 · 有线上地址 lite.product.cloud.quanttide.com',
 }
 
 const read = (p) => fs.readFileSync(p, 'utf8')
@@ -26,7 +26,7 @@ const parts = [
   { name: '工作台', scope: 'studio', ver: grab(path.join(SRC, 'studio/pubspec.yaml'), /^version:\s*(\S+)/m), stage: 3 },
   { name: '服务端', scope: 'provider', ver: grab(path.join(SRC, 'provider/CHANGELOG.md'), /##\s*\[?([0-9]+\.[0-9]+\.[0-9]+)/), stage: 3 },
   { name: '命令行', scope: 'cli', ver: grab(path.join(SRC, 'cli/Cargo.toml'), /^version\s*=\s*"([^"]+)"/m), stage: 2 },
-  { name: 'Lite', scope: 'lite', ver: grab(path.join(SRC, 'lite/package.json'), /"version":\s*"([^"]+)"/), stage: 3 },
+  { name: '小程序', scope: 'lite', ver: grab(path.join(SRC, 'lite/package.json'), /"version":\s*"([^"]+)"/), stage: 4 },
 ]
 
 const payload = { generatedAt: new Date().toISOString(), product: '0.1.0', parts, stageNote: STAGE_NOTE }

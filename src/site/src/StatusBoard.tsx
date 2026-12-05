@@ -18,7 +18,7 @@ export default function StatusBoard() {
     <div
       className="board"
       role="img"
-      aria-label="产品状态：整体版本 v0.1.0；官网已上线，工作台、服务端与 Lite 到了预览，命令行还在骨架阶段"
+      aria-label="产品状态：整体版本 v0.1.0；官网与小程序已上线，工作台与服务端到了预览，命令行还在骨架阶段"
     >
       <svg viewBox="0 0 960 398">
         <g className="ver">
