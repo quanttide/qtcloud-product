@@ -5,13 +5,6 @@
   color: #20272a;
 }
 
-.brand {
-  margin: 0 0 1.4rem;
-  font-size: 0.82rem;
-  letter-spacing: 0.18em;
-  color: #7a8a85;
-}
-
 .top h1 {
   margin: 0;
   font-size: clamp(1.6rem, 3.4vw, 2.4rem);
@@ -23,8 +16,5 @@
 @media (max-width: 40rem) {
   .page {
     padding: 2.2rem 1rem 2rem;
-  }
-  .brand {
-    margin-bottom: 0.9rem;
   }
 }
