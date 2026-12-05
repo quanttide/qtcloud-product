@@ -31,7 +31,7 @@ qtcloud-product doctor status                                  # 环境诊断
 qtcloud-product status / audit / help                          # 概览与导览
 ```
 
-按功能模块的完整命令、数据格式与规则见 [docs/](docs/index.md)（模块文档）。
+完整文档按四分区组织：先看 [文档入口](docs/README.md)，操作在 [user-guide](docs/user-guide/index.md)，签名在 [api-references](docs/api-references/global.md)。
 
 ### 需求梳理（核心）
 
@@ -131,8 +131,10 @@ cargo run -- release status
 
 ## 相关文档
 
-- [文档索引](docs/index.md) — 按模块组织的完整文档
-- [架构：status / audit / action](docs/architecture.md)
-- [规格对比：事件风暴规格 vs 当前 CLI](docs/specification-gap.md)
+- [文档入口](docs/README.md) — 四分区规范与索引
+- [这个 CLI 是什么](docs/intro/index.md)
+- [上手与操作](docs/user-guide/index.md)
+- [命令签名与退出码](docs/api-references/global.md)
+- [实现与设计](docs/dev-guide/README.md)
 - [路线图](ROADMAP.md)
 - [变更记录](CHANGELOG.md)

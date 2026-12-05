@@ -37,7 +37,7 @@ cargo clippy -- -D warnings # 静态检查
 
 - feat / fix / docs / refactor / chore 前缀，描述用中文
 - 变更同时更新 `CHANGELOG.md`
-- 涉及用户故事文档格式的变更必须同步 `docs/architecture.md` 与 `ROADMAP.md`
+- 涉及用户故事文档格式的变更必须同步 `docs/api-references/requirement.md`、`docs/dev-guide/architecture.md` 与 `ROADMAP.md`
 
 ## 发布流程
 

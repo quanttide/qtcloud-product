@@ -17,11 +17,11 @@ CLI 以用户故事文档为事实源（`docs/dev-guide/prd/stories/stories/<act
 
 | 模块 | 职责 | 输入 | 输出 | 文档 |
 |------|------|------|------|------|
-| `requirement` | 用户故事文档管理（解析/增删改查/状态） | 故事文档 | 结构化用户故事 | [modules/requirement.md](modules/requirement.md) |
-| `story` | 故事地图视图与渲染数据加工 | 用户故事 | 地图视图 / `assets/data/` JSON | [modules/story.md](modules/story.md) |
-| `roadmap` | 版本计划（MVP / 未来迭代） | 用户故事 | 计划文档 | [modules/roadmap.md](modules/roadmap.md) |
-| `release` | 发布管理（status / audit / publish） | git + CHANGELOG + Cargo.toml | tag / Release | [modules/release.md](modules/release.md) |
-| `doctor` | 环境诊断 | 工具链 | 诊断报告 | [modules/doctor.md](modules/doctor.md) |
+| `requirement` | 用户故事文档管理（解析/增删改查/状态） | 故事文档 | 结构化用户故事 | [requirement](../api-references/requirement.md) |
+| `story` | 故事地图视图与渲染数据加工 | 用户故事 | 地图视图 / `assets/data/` JSON | [story](../api-references/story.md) |
+| `roadmap` | 版本计划（MVP / 未来迭代） | 用户故事 | 计划文档 | [roadmap](../api-references/roadmap.md) |
+| `release` | 发布管理（validate / plan / show / apply） | 策略文件 + GitHub Release + DevOps 云回报 | 交接单 / 签核记录 | [release](../api-references/release.md) |
+| `doctor` | 环境诊断 | 工具链 | 诊断报告 | [doctor](../api-references/doctor.md) |
 | `source` | git 命令封装 | — | — | — |
 
 ## 命令组织：动词工作流 + 名词原子操作
