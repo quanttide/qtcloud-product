@@ -20,7 +20,7 @@ src/studio/assets/data/
 - **CLI 负责加工种子数据**：生成、校验、更新 `src/studio/assets/data/` 下的数据文件（新增/删除产品时同步更新 `manifest.json`）。
 - **Studio 只负责渲染**：`src/studio` 先读 manifest 清单，再按清单加载各产品文件并渲染，不内嵌数据、不修改数据。
 - **Provider 只负责服务**：`src/provider` 以只读 API 服务种子数据（`/manifest`、`/products`、`/products/{name}`），
-  数据契约与 Studio 渲染模型对齐（见 `src/provider/docs/index.md`）；本地开发用 `DATA_DIR` 直读本目录。
+  数据契约与 Studio 渲染模型对齐（见 `src/provider/docs/api-references/index.md`）；本地开发用 `DATA_DIR` 直读本目录。
 
 > 实现说明：`src/studio/assets/` 是真实目录（git 跟踪），Flutter 资产声明
 > （`assets/data/manifest.json`、`assets/data/products/`）相对包根解析，即该目录下的数据文件。
@@ -38,6 +38,7 @@ src/studio/assets/data/
 ## 目录结构
 
 - `src/studio/assets/data/` — 种子数据（JSON，CLI 加工）
+- `src/provider/docs/`、`src/studio/docs/` — 两个 scope 的文档（各按 intro / user-guide / api-references / dev-guide 四分区）
 - `docs/` — 产品文档（MyST Markdown，发布到 GitHub Pages）
 - `src/studio/` — QtCloud Studio（Flutter 应用，渲染种子数据）
 - `src/provider/` — QtCloud Provider（Go 服务端，只读服务种子数据，结构对齐 qtcloud-secret）

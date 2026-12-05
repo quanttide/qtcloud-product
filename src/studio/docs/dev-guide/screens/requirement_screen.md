@@ -166,6 +166,6 @@ class RequirementScreen extends StatelessWidget {
 
 - 模型设计：[models/story_mapping_models.md](../models/story_mapping_models.md)
 - 组件设计：[widgets/story_mapping.md](../widgets/story_mapping.md)
-- 架构设计：[docs/dev-guide/architecture.md](../../../docs/dev-guide/architecture.md)
-- 交互设计：[docs/dev-guide/design/components/story_map_canvas.md](../../../docs/dev-guide/design/components/story_map_canvas.md)
+- 架构设计：[docs/dev-guide/architecture.md](../../../../../docs/dev-guide/architecture.md)
+- 交互设计：[docs/dev-guide/design/components/story_map_canvas.md](../../../../../docs/dev-guide/design/components/story_map_canvas.md)
 - Flutter 官方文档：https://flutter.dev
