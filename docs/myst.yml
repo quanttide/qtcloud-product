@@ -13,6 +13,9 @@ project:
     - title: 操作指南（User Guide）
       children:
         - file: user-guide/release.md
+    - title: API 参考（API References）
+      children:
+        - file: api-references/cli/release.md
     - title: 开发指南（Dev Guide）
       children:
         - file: dev-guide/README.md
