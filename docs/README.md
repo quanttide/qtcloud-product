@@ -46,7 +46,7 @@ MyST Markdown，发布到 GitHub Pages。这份 README 是**文档分区规范�
 
 ## 当前状态
 
-- 主文档只有产品层：[intro/release.md](intro/release.md) 讲发布为什么分两级、产品云与 DevOps 云各保证哪一段，以及**这条分界线为什么画在「Release 已经存在」**（失败模式、资格、契约点、复用四条理由）。
+- 主文档只有产品层：[intro/index.md](intro/index.md) 讲产品云由三个面组成（命令行 / 工作台 / 服务端）与它们怎么协作；[intro/release.md](intro/release.md) 讲发布为什么分两级、产品云与 DevOps 云各保证哪一段，以及**这条分界线为什么画在「Release 已经存在」**。
 - CLI 的完整文档在 [`src/cli/docs/`](../src/cli/docs/README.md)：CLI 用法、命令签名、四动词取舍与设计变更记录。
 - 仍在旧形态、停止扩写的：`dev-guide/` 下的 `positioning.md`、`ideas.md`、`architecture.md`、`prd/` 系列，按新分区逐步归位，顺序见 `src/cli/ROADMAP.md`。
 

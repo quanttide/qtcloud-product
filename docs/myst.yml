@@ -12,6 +12,7 @@ project:
         - file: README.md
     - title: 介绍（Intro）
       children:
+        - file: intro/index.md
         - file: intro/release.md
     - title: 开发指南（Dev Guide）
       children:
