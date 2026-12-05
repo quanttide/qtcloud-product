@@ -1,126 +1,107 @@
-# 发布编排操作指南（user-guide）
+# 发布操作指南（user-guide）
 
-给人和 AI 共同照做的文档。每一步都写成「前置 → 动作 → 验证」，验证过不了就别往下走。
+## 0. 这份文档的边界
 
-## 0. 这份文档的读法
+- **起点**：GitHub Release 已经存在——下载地址公开、校验和可对、命名稳定。
+- **终点**：应用商店里这一版**可以下载**。
+- **这一段由 DevOps 云保证**：把制品搬进各商店、跑上传与晋升、保证链路可用。本文档只管产品云在这一段里要做对的事——发布策略、商店呈现、审核配合，以及给 DevOps 云的交接与验收。
+- **不属于本文档**：从代码到 Release 的构建与发布；snapcraft 上传、门禁脚本执行、CI 流水线本身的实现——那些是 DevOps 云的内部工序，产品云只认结果。
+- 标记：`[AI]` 可独立执行；`[人]` 只由人按回车，AI 负责起草与检查。
 
-- AI 可独立执行：标 `[AI]` 的步骤。
-- 必须人等：标 `[人]` 的步骤——AI 只负责起草与检查，不替人按回车。
-- 每步的验收命令给的是**期望输出**，不是「看起来对了」。
+## 1. 认下起点 `[AI]`
 
-## 1. 落一份 plan `[AI]`
+前置：上游告知本次制品为 `vX.Y.Z`。
 
-前置：应用仓已存在，且已能出制品。
+动作：`qtcloud release intake vX.Y.Z`
 
-动作：在仓内建 `plans/<app>.yaml`，最小可用内容：
+验证：输出三项且全绿——下载地址不带登录、校验和与制品一致、文件名符合历史模式。
+
+判据：这三项不是产品云造出来的，是产品云要认的。任一不满足就退回上游，不进这一段——起点没认下来，后面所有动作都是空的。
+
+## 2. 定这一版怎么发 `[AI]`
+
+前置：起点已认下。
+
+动作：写这一版的发布策略，作为交接给 DevOps 云的依据。
 
 ```yaml
-app: <应用名>
-defaults:
-  source: github-release
-  gates: [checksum, naming, metainfo]
-  on_gate_fail: block
-  drift_policy: report
-releases:
-  - tag: "v*"
-    channels:
-      snap:
-        upload: edge
-        promote:
-          stable: { by: manual }
+release: v0.3.0
+channels:
+  snap: { upload: edge, promote: { stable: manual } }
+  flatpark: { when: milestone, submit: manual }
 ```
 
-验证：`qtcloud release plan show <app>` 能把这份 plan 完整回显，且 `qtcloud release plan lint <app>` 退出码 0。
+验证：`qtcloud release plan lint v0.3.0` 退出码 0。
 
-## 2. 发一次版 `[AI]`
+判据：这里的每一项都是产品决定——发哪些渠道、哪个渠道每次发、哪个只在里程碑、哪一步必须人等。执行方式不写在这份策略里。
 
-前置：plan 已 lint 通过；工作区干净。
+## 3. 备齐产品层材料 `[AI]`
 
-动作：打 tag 并推送。
+前置：策略已定。
 
-```bash
-git tag v0.3.0 && git push origin v0.3.0
-```
+动作：把这一版在商店里要露出的东西备齐——AppStream metainfo 五项（id / name / summary / license / description，reverse-DNS id 与上游沿用同一个）、条目文案、截图与来源、权限与打包级别的诚实声明、四步自测结论（构建 → 安装 → 启动 → 主功能跑通）与「测了什么、没测什么」。
 
-验证：`qtcloud release status v0.3.0` 输出的每个渠道都是 `pending` 或 `ready`，且 `source` 一行为 `github-release: published`。
+验证：`qtcloud release manifest check vX.Y.Z` 全 pass；每张截图都能说出出处；声明与实际打包级别逐字一致。
 
-判据：`source` 未 published 时，其余渠道一律不得推进——这是硬依赖，不是建议。
+判据：文案只有一份来源（metainfo），`snapcraft.yaml` 从它生成，不手写第二份——两处描述漂移是这一节唯一要防的死法。
 
-## 3. 跑门禁 `[AI]`
+## 4. 交接给 DevOps 云 `[AI]`
 
-前置：制品已发布。
+前置：策略与材料都过了验证。
 
-动作：`qtcloud release gates v0.3.0`
+动作：`qtcloud release handoff vX.Y.Z --to qtcloud-devops`
 
-验证：逐条给出 `pass` / `fail` / `skip`；`fail` 时退出码非 0，且按 plan 的 `on_gate_fail: block` 阻断后续渠道。
+验证：返回交接单号、目标渠道清单、以及每个渠道期望到达的状态。
 
-判据：`skip` 必须带原因（例如「本渠道不适用」），不允许无理由跳过。
+判据：交接完成后产品云不再手工碰上传与晋升命令；此后一切以 DevOps 云回报的商店状态为准，不从本地日志猜。
 
-门禁条目按三组收敛，只留这两条通道真会挡你的项：
+## 5. 读商店侧状态 `[AI]`
 
-**A 组 · 制品硬门槛（不过就挡发布）**：GitHub Release 存在且下载地址不藏在登录后；校验和可校验，不一致直接失败；文件命名每个版本同一模式；`snapcraft upload` 后无 error。
+动作：`qtcloud release status vX.Y.Z`
 
-**B 组 · 元数据与沙盒**：AppStream metainfo 五项齐全（id / name / summary / license / description）且用 reverse-DNS id；声明诚实——打包级别（Unmodified / Adapted / Modified / Reduced isolation）与实际一致、权限逐项有理由；confinement 先 strict，需要 classic 要走预批准；上游已有 app id 的（Flatpak、Tauri）沿用同一个。
+验证：每个渠道给出 `channel / revision / state`，状态沿这条线推进：`intake → handed-off → uploading → in-store → downloadable`。
 
-**C 组 · 功能可达（不挡发布，但会被打回）**：四步自测可复现（构建 → 安装 → 启动 → 主功能跑通）；重启后设置持久化、home 下无意外新文件；能从上一版平滑升级、不破坏数据。
+判据：`in-store` 不等于发出去——商店里有这个版本，和用户能下载到它，是两件事。只有 `downloadable` 才算这一渠道完成。
 
-别人的红线不抄：Flathub 禁 AI、itch.io 要 AI 披露、Product Hunt 看口号，这三条与本方案无关。
+## 6. 人工卡点 `[人]`
 
-## 4. 快通道上传与晋升
+- **慢通道的里程碑提交**：AI 起草提交正文，必须写清四项——下载地址、申请的权限及理由、测了什么没测什么、截图来源；人审过再提交。
+- **候选版推成正式版**：AI 跑完全部门禁并起草说明，由人执行 `qtcloud release approve vX.Y.Z --channel <channel>`。
 
-- 上传 edge `[AI]`：`qtcloud release push v0.3.0 --channel snap:edge`；验证 `qtcloud release status` 里 `snap:edge = v0.3.0`。
-- 晋升 beta `[AI]`：满足 plan 的 `when` 条件时执行 `qtcloud release promote v0.3.0 --channel snap:beta`；条件不满足时命令应拒绝执行并回显未满足项。
-- 晋升 formal `[人]`：AI 起草晋升说明并跑完全部门禁，由人执行 `qtcloud release approve v0.3.0 --channel snap:stable`。
+动作：`qtcloud release inbox` 列出所有等人按回车的事，每条带渠道、目标版本、卡住原因、可执行命令。
 
-判据：AI 在任何情况下不得执行 `approve`。
+判据：AI 在任何情况下不执行 `approve`，也不替人提交慢通道。正文缺任一必填项时，草稿应当报错而不是生成。
 
-## 5. 里程碑走慢通道 `[人]`
+## 7. 验收终点 `[AI]`
 
-前置：本次发布被标记为 milestone（plan 里 `milestone: true` 的那条）。
+动作：`qtcloud release verify vX.Y.Z`
 
-动作：AI 起草提交正文，必须包含四项——下载地址、申请的权限及理由、测了什么与没测什么、截图来源；人审核后提交。
+验证两件事——快通道：对应 channel 的 revision 等于本次制品，安装后版本号自报一致；慢通道：商店条目可安装、启动后主功能可跑（以自测报告与 reviewer 结论为准）。
 
-验证：提交后 `qtcloud release status v0.3.0` 的 `flatpark` 行为 `submitted` 并带 PR 链接。
+判据：两处都能「下载并运行」，这一版才算公开可下载。只上传未验收，按没发处理。
 
-判据：正文缺任一必填项时，`qtcloud release submit --dry-run` 应报错而不是生成草稿。
+## 8. 被打回与落后
 
-## 6. 等人工卡点
+- **打回**：reviewer 说的话由 AI 翻成两样东西——一条新的门禁规则，或材料的一处修订；改完回到第 3 节，不重开新一轮策略。
+- **落后**：`qtcloud release drift` 列出各渠道当前版本与目标的差。补发是产品决定，由人执行；不要指望流水线自己追平。
 
-动作：`qtcloud release inbox` 列出所有等人动作；每条含渠道、目标版本、卡住原因、可执行命令。
+## 9. 门禁的归属
 
-判据：卡点未处理时该渠道状态为 `blocked-on-human`，且不得被其他渠道的推进掩盖。
+- **制品硬门槛**（Release 存在且地址公开、校验和一致、命名稳定、上传后无 error）：由 DevOps 云保证，产品云只在第 1 节认下起点。
+- **元数据与沙盒**（metainfo 五项、id 一致、打包级别诚实、权限逐项有理由、confinement 先 strict）：产品云在第 3 节备齐。
+- **功能可达**（四步自测、重启后设置持久化、可从上一版平滑升级）：产品云在第 3 节备结论，DevOps 云在执行时复跑。
 
-## 7. 落后与回退
+判据：`pass / fail / skip` 三态，`skip` 必须带原因；`fail` 阻断发布，不静默跳过。
 
-- 查看落后：`qtcloud release drift` —— 列出各渠道当前版本与 plan 期望版本的差。
-- 补发 `[人]`：`drift_policy: report` 下平台只报告不自动补；人要补时执行 `qtcloud release resync <channel>`。
-- 门禁失败后的回退 `[人]`：把目标渠道钉回上一个通过门禁的版本，命令 `qtcloud release pin <channel> <version>`；验证 `drift` 显示该渠道与目标一致、且回退动作进审计日志。
-
-## 8. AI 操作边界（一表定死）
+## 10. AI 操作边界
 
 | 动作 | AI |
 |---|---|
-| 写/改 plan、lint | 可执行 |
-| 打 tag、发制品、跑门禁、上传 edge、按条件晋升 beta/candidate | 可执行 |
-| 晋升 formal（stable）、慢通道正式提交、resync、pin | 只起草，人等 |
-| 需要向人解释信任的申请沟通 | 不参与 |
+| 认起点、lint 策略、备材料、交接、读状态、验收 | 可执行 |
+| 起草慢通道提交正文、起草晋升说明 | 可执行 |
+| 慢通道正式提交、`approve`、补发、回退钉版 | 只起草，人等 |
+| 需要向人解释信任的那类申请沟通 | 不参与 |
 
-## 9. 两层反馈闭环
+## 11. 走通的判据
 
-内层是小时级：门禁在本地跑，AI 自己修正，这是它每天的方向来源。
-
-外层是低频：Snap 的自动审核结果与 edge 安装量直接消费；FlatPark 的 reviewer 反馈是校准信号——凡内层放行却被它打回的，回填成门禁的一条新规则。
-
-闭环成立的判据只有一个：连续三次 FlatPark 提交都没有出现新的打回类型。在那之前，这条环还没闭上。
-
-## 10. 上线节奏（第一个月）
-
-- **第 1 周**：Snap 通道先通——注册 snap 名、`snapcraft.yaml` 跑通、edge 能自动上传；脚本化 A 组 1/3/4 与 B 组 7。
-- **第 2 周**：FlatPark 首次提交——选最小应用走通「稳定 URL → 沙盒安装 → 主功能可跑」；把 reviewer 反馈回填门禁，补 A 组 2 与 B 组 5/6/8。
-- **第 3 周**：灰度固化——edge → beta → candidate 的晋升流程定死；C 组 9/10/11 自测脚本挂进 CI。
-- **第 4 周**：第二次 FlatPark 提交 + 闭环校验——同一套门禁跑第二个应用，验规则可复制、看打回是否收敛。
-
-## 11. 两条最常见的故障
-
-- **把 classic 当默认**：审核会卡住，发布被前置阻塞。前期应用尽量设计成 strict 就能跑。
-- **两边元数据漂移**：把 AppStream metainfo 当唯一事实源，`snapcraft.yaml` 从它生成，永远不手写第二份。
+不看周报：连续三次慢通道提交都没有出现新的打回理由，说明材料准备与门禁已经把人工审的套路吃下来了。在那之前，每一次打回都要变成第 3 节的一条检查。
