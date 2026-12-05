@@ -6,7 +6,7 @@
 - **终点**：应用商店里这一版**可以下载**。
 - **这一段由 DevOps 云保证**：把制品搬进各商店、跑上传与晋升、保证链路可用。本文档只管产品云在这一段要做对的事——策略、材料、计划、验收。
 - **不属于本文档**：从代码到 Release 的构建与发布；`snapcraft` 上传、晋升执行、门禁脚本与 CI。
-- 标记：`[AI]` 可独立执行；`[人]` 只由人按回车。命令的签名、输出与退出码见 [api-references/release.md](../api-references/release.md)。
+- 标记：`[AI]` 可独立执行；`[人]` 只由人执行——在工作台点，或在终端敲命令，两者等价。命令的签名、输出与退出码见 [api-references/release.md](../api-references/release.md)。
 - 形态是 Terraform 那套：**先看计划，再执行计划**。四条命令 `validate` / `plan` / `show` / `apply`，只有 `apply` 有副作用且只能人执行。
 
 ## 1. 验配置与材料 `[AI]`
@@ -42,11 +42,11 @@ channels:
 
 ## 4. 执行计划 `[人]`
 
-动作：审过 `plan.json` 之后，由人执行 `qtcloud-product release apply plan.json`。
+动作：审过 `plan.json` 之后，由人执行 `qtcloud-product release apply plan.json`（或在工作台上做同一个动作）。
 
 验证：返回 `handoff_id`、各渠道 `from` / `to` / `expected_state`；签核记录里落下了计划文件哈希、制品 digest、渠道变更、操作人与时间。
 
-判据：`apply` 执行前会比对计划里的 `artifact.sha256` 与当前制品——不一致说明制品被重发覆盖过，命令拒绝执行（退出码 `3`），要求重新 `plan`。AI 不得执行 `apply`：它只能生成计划文件，非交互或自动化身份调用会被守卫拒绝（退出码 `4`）。
+判据：`apply` 执行前会比对计划里的 `artifact.sha256` 与当前制品——不一致说明制品被重发覆盖过，命令拒绝执行（退出码 `3`），要求重新 `plan`。AI 不得执行 `apply`：它只能生成计划文件；自动化身份调用会被守卫拒绝（退出码 `4`），而人从任一入口执行都算数。
 
 ## 5. 看现状 `[AI]`
 

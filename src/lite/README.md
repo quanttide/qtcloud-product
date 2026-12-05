@@ -1,6 +1,6 @@
 # 量潮产品云 Lite
 
-量潮产品云轻量端（lite），React + Vite + TypeScript，与 `src/site` 同构。页面与数据契约待定位后接入。
+量潮产品云轻量端（lite），React + Vite + TypeScript，与 `src/site` 同构。页面与数据契约待定位后接入；定位见 [docs/intro/index.md](docs/intro/index.md)——手机上的只读镜像，不放任何会改变状态的操作。
 
 ## 开发
 
