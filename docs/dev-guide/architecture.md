@@ -30,7 +30,7 @@
 
 这一层代表了屏幕上的像素和交互，名字要直观、体现形态。
 
-需求屏采用「二维矩阵 + 跨列合并」布局（详见 [需求屏设计](../../../src/studio/doc/screens/requirement_screen.md)）：
+需求屏采用「二维矩阵 + 跨列合并」布局（详见 [需求屏设计](../../src/studio/doc/screens/requirement_screen.md)）：
 
 *   第一层：活动层行
     *   组件名：ActivityLayerRow

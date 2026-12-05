@@ -6,7 +6,7 @@
 - **终点**：应用商店里这一版**可以下载**。
 - **这一段由 DevOps 云保证**：把制品搬进各商店、跑上传与晋升、保证链路可用。本文档只管产品云在这一段要做对的事——策略、材料、计划、验收。
 - **不属于本文档**：从代码到 Release 的构建与发布；`snapcraft` 上传、晋升执行、门禁脚本与 CI。
-- 标记：`[AI]` 可独立执行；`[人]` 只由人按回车。命令的签名、输出与退出码见 [api-references/cli/release.md](../api-references/cli/release.md)。
+- 标记：`[AI]` 可独立执行；`[人]` 只由人按回车。命令的签名、输出与退出码见 [api-references/release.md](../api-references/release.md)。
 - 形态是 Terraform 那套：**先看计划，再执行计划**。四条命令 `validate` / `plan` / `show` / `apply`，只有 `apply` 有副作用且只能人执行。
 
 ## 1. 验配置与材料 `[AI]`

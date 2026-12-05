@@ -51,4 +51,4 @@ qtcloud-product doctor status
 
 各域的操作细节：[需求梳理](requirement.md) · [故事地图](story.md) · [版本计划](roadmap.md) · [环境诊断](doctor.md)
 
-发布域的操作不在本目录——它的正本是仓根 [docs/user-guide/release.md](../../../../docs/user-guide/release.md)。
+发布域的操作见 [release.md](release.md)：validate → plan → show → apply，只有 apply 由人执行。

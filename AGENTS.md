@@ -25,6 +25,16 @@ src/studio/assets/data/
 > 实现说明：`src/studio/assets/` 是真实目录（git 跟踪），Flutter 资产声明
 > （`assets/data/manifest.json`、`assets/data/products/`）相对包根解析，即该目录下的数据文件。
 
+## 文档
+
+文档分两层，判据与写法见 [CONTRIBUTING.md](CONTRIBUTING.md) 的「文档写在哪里」：
+
+- **产品层**：仓根 `docs/`（规范正本 `docs/README.md`）——产品是什么、跨 scope 的边界与决策
+- **scope 层**：`src/<scope>/docs/`，各 scope 四分区（intro / user-guide / api-references / dev-guide）
+  - CLI：[src/cli/docs/README.md](src/cli/docs/README.md)
+
+判断当前命令集与设计，只认 `src/cli/docs/dev-guide/release.md` 的「设计变更记录」最后一行。
+
 ## 目录结构
 
 - `src/studio/assets/data/` — 种子数据（JSON，CLI 加工）

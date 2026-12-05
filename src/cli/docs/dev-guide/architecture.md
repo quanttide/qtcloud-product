@@ -131,9 +131,10 @@ StoryMapCanvas 渲染（活动分组 → 任务列 → 故事卡片）
 交接、人工卡点、验收可下载。打 tag、发制品、上传与晋升执行、CI 与门禁脚本不在这里——
 起点之前归上游，执行侧归 `qtcloud-devops`。
 
-版本号格式 `vX.Y.Z` 或 `latest`。设计正本在仓根
-[docs/user-guide/release.md](../../../docs/user-guide/release.md) 与
-[docs/api-references/cli/release.md](../../../docs/api-references/cli/release.md)。
+版本号格式 `vX.Y.Z` 或 `latest`。四动词的设计取舍见 [release.md](release.md)，操作见
+[user-guide/release.md](../user-guide/release.md)，签名与退出码见
+[api-references/release.md](../api-references/release.md)；跨 scope 的边界（产品云与 DevOps 云各管哪段）
+在仓根 `docs/intro/release.md`。
 
 ## 设计决策
 

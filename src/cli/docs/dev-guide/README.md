@@ -6,4 +6,4 @@
 - [规格对比](specification-gap.md)：事件风暴规格与当前实现的差距、双轨设计的演进方向
 - [代码约定](conventions.md)：模块组织、解析归属、网络 git 操作、提交与发布
 
-`release` 域的设计取舍（为什么 plan / apply 二分、为什么不抄 state 文件）在仓根 [docs/dev-guide/cli/release.md](../../../../docs/dev-guide/cli/release.md)，这里不复述。
+`release` 域的设计取舍（为什么 plan / apply 二分、为什么不抄 state 文件、命令集怎么从十三条收敛到四条）在 [release.md](release.md)。

@@ -11,7 +11,7 @@
 
 三条纪律与仓根一致：互不复述（同一件事只有一个正本，其余换成链接）；成稿不夹提问；覆盖旧文前先认领原稿要点。
 
-`release` 域的文档正本在仓根 `docs/`（intro / user-guide / api-references / dev-guide 各一份），这里只留指针，不复述。
+`release` 域的完整文档就在这里（user-guide / api-references / dev-guide 各一份）；仓根 `docs/intro/release.md` 只讲产品层边界——产品云与 DevOps 云各保证哪一段，那一条跨 scope。
 
 ## 入口
 

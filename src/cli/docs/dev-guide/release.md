@@ -1,6 +1,6 @@
 # 发布命令行：设计取舍
 
-这份文档记**为什么**这套命令长这样，给维护它的人看。签名、参数、输出与退出码在 [api-references/cli/release.md](../../api-references/cli/release.md)；产品意图在 [intro/release.md](../../intro/release.md)。分工是死的：那边答「怎么调用」，这里答「为什么不是别的形状」。
+这份文档记**为什么**这套命令长这样，给维护它的人看。签名、参数、输出与退出码在 [api-references/release.md](../api-references/release.md)；产品意图在 [intro/release.md](../../../../docs/intro/release.md)。分工是死的：那边答「怎么调用」，这里答「为什么不是别的形状」。
 
 ## 形态：抄 Terraform 的骨架
 
