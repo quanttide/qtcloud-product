@@ -7,8 +7,8 @@
 ### 前置依赖
 
 - **Rust 工具链**：`rustup` + `cargo`
-- **git**：仓库操作（tag / push / 工作区检测）
-- **gh**（可选）：`release publish` 创建 GitHub Release 时需要
+- **git**：仓库读取与工作区检测
+- **gh**（可选）：读取 GitHub Release 资产与校验和（`release check` / `release verify` 用）
 
 ### 从源码安装
 
@@ -89,18 +89,23 @@ qtcloud-product roadmap plan                  # 生成 MVP / 未来迭代计划
 qtcloud-product roadmap plan --output docs/dev-guide/prd/stories/roadmaps/README.md
 ```
 
-### 发布
+### 发布（实现中）
+
+`release` 域只管「GitHub Release 已存在 → 应用商店可下载」这一段，五条命令一次意图一条：
 
 ```bash
-qtcloud-product release status                # 版本号 / CHANGELOG / 标签 / 工作区
-qtcloud-product release audit -v v0.1.0       # 发布预检
-qtcloud-product release publish               # 自动检测版本 + 发布
-qtcloud-product release publish -v cli/v0.1.0 # 指定版本（scope 前缀）
-qtcloud-product release publish --dry-run     # 仅预览，不执行
-qtcloud-product release publish -y            # 跳过确认
+qtcloud-product release check -v v0.3.0 --scope artifact   # 起点：公开地址 / 校验和 / 命名
+qtcloud-product release check -v v0.3.0 --scope materials  # 商店材料：metainfo / 截图 / 声明
+qtcloud-product release ship v0.3.0                        # 交接给 qtcloud-devops（幂等）
+qtcloud-product release status                             # 渠道状态 / 人工待办 / 渠道落后
+qtcloud-product release confirm <item-id>                  # 人工按回车（approve / submit）
+qtcloud-product release verify -v v0.3.0                   # 用户能不能下载到
 ```
 
-版本号格式 `vX.Y.Z`，可选 scope 前缀（如 `cli/v0.1.0`，与 qtcloud-devops 的 tag 约定一致）。
+打 tag、发制品、上传与晋升执行不在这里——起点之前归上游，执行侧归 `qtcloud-devops`。
+签名与退出码见 [docs/api-references/cli/release.md](../../api-references/cli/release.md)。
+
+> 当前版本（0.1.x）这五条命令只有骨架，调用返回「尚未实现」；0.2.0 落地。
 
 ### 概览与诊断
 
@@ -115,7 +120,7 @@ qtcloud-product help                          # 快速导览
 
 - 用户故事文档是需求的事实源；Studio 只渲染，不修改数据
 - `story export` 保留人工维护字段，仅重建故事地图结构
-- `release publish` 走三阶段：预检 → 确认 → 执行；预检不通过即中止
+- `release check` 与 `release verify` 只读带判据；`release ship` / `release confirm` 有副作用，人工闸门按身份拒绝
 - 网络 git 操作（push / ls-remote）使用系统 git 命令，而非 git2
 
 ## 开发

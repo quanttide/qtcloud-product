@@ -46,8 +46,10 @@ cargo clippy -- -D warnings # 静态检查
 # 2. 预检
 cargo test
 cargo clippy -- -D warnings
-# 3. 发布（自动检测 CHANGELOG 最新版本）
-qtcloud-product release publish
+# 3. 发布：打 tag 与出制品由上游发布流程负责（或 qtcloud-devops），
+#    本 CLI 的 release 域从「Release 已存在」开始，负责交接与验收
+qtcloud-product release check -v vX.Y.Z
+qtcloud-product release ship vX.Y.Z
 ```
 
 ## 测试组织

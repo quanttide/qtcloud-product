@@ -13,10 +13,17 @@
 - [ ] `story export` 支持 `--all`：为每个产品目录生成渲染数据
 - [ ] `story map` 支持按 MVP 分界线可视化（mvp / future 分区展示）
 
-### 发布
+### 发布（0.2.0：按新设计重做 release 域）
 
-- [ ] `release publish` 支持 `--registry pypi`（maturin 构建并发布 wheel）
-- [ ] `release` 支持 studio scope 的版本检查（pubspec.yaml 版本一致性）
+旧三命令 `status / audit / publish` 已删除，改五动词：`check / ship / status / confirm / verify`。
+
+- [ ] `release check`：`--scope artifact|policy|materials`，三态 pass / fail / skip，`skip` 必须带理由
+- [ ] `release ship`：幂等交接（同版本同渠道集合返回原 handoff_id）；`--pin --to-version` 回退，方向显式
+- [ ] `release status`：三段输出（channels / inbox / drift），`--section` 取单段，`--watch` 跟变化
+- [ ] `release confirm`：只由人执行，非交互或自动化身份退出 4；提交前比对制品 digest 与待办记录
+- [ ] `release verify`：`downloadable` 布尔判据，只上传未验收按没发处理（退出码 3）
+- [ ] 全局 `--json` 外层统一 `{ ok, command, version, data, errors, exit_code }`
+- [ ] `qtcloud-devops` 侧状态回报接口（渠道 revision / state）
 
 ### 质量
 

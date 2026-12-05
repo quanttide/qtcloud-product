@@ -52,10 +52,18 @@ credential helper（如 `gh auth setup-git`），不存在此问题。
 `git2` 的使用范围：仅限纯本地操作（读配置、查日志、创建本地 tag、rev-parse 等）。
 当前初始化版本不引入 git2，全部走系统 git。
 
-### release 三阶段架构
+### release 的边界：起点之前的事不做
 
-`release publish` 分为 Plan（只读预检）→ Confirm（交互确认）→ Execute（只写）
-三个阶段。预检未通过即中止，绝不带病发布。dry-run 只走 Plan + 预览。
+`release` 域只管「GitHub Release 已存在 → 应用商店可下载」这一段，五条命令
+`check / ship / status / confirm / verify`。打 tag、发制品、上传与晋升执行、CI
+与门禁脚本都不在本域——起点之前归上游，执行侧归 `qtcloud-devops`。
+
+设计正本在仓根的 `docs/`：要不要这套看 `intro/release.md`，照着做看
+`user-guide/release.md`，签名与退出码看 `api-references/cli/release.md`，
+为什么这样设计看 `dev-guide/cli/release.md`。本文件不再复述命令细节。
+
+人工闸门（`confirm`、`ship --pin`）按身份拒绝：非交互终端或自动化身份退出 4，
+且不设 `--force` / `--yes` 一类绕过旗标。交付动作的历史参数约定（`-y/-f`）不在本域。
 
 ### status / audit / action 三分法
 
@@ -82,7 +90,7 @@ credential helper（如 `gh auth setup-git`），不存在此问题。
 - 名词层：`requirement list / show / add / edit / remove / status` — 用户故事管理
 - 名词层：`story status / map / export` — 故事地图视图与数据加工
 - 名词层：`roadmap status / plan` — 版本计划
-- 名词层：`release status / audit / publish` — 发布管理
+- 名词层：`release check / ship / status / confirm / verify` — 发布管理（起点：Release 已存在）
 - 名词层：`doctor status` — 环境诊断
 - 动词层（演进）：`clarify / design / plan / accept / operate` — 阶段工作流
 - `status / audit / help` — 概览与导览

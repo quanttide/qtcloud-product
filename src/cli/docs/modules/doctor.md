@@ -14,5 +14,5 @@ qtcloud-product doctor status                 # 检查外部工具链
 
 | 工具 | 用途 |
 |------|------|
-| git | 仓库操作（tag / push / 工作区检测） |
-| gh（可选） | `release publish` 创建 GitHub Release 时需要 |
+| git | 仓库读取与工作区检测（`release check --scope artifact` 用） |
+| gh（可选） | 读取 GitHub Release 资产与校验和（`release check` / `release verify` 用） |

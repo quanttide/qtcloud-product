@@ -51,8 +51,11 @@ fn test_cli_release_help() {
     let output = cli().args(["release", "--help"]).output().unwrap();
     assert!(output.status.success());
     let stdout = String::from_utf8_lossy(&output.stdout);
-    assert!(stdout.contains("publish"));
-    assert!(stdout.contains("audit"));
+    for cmd in ["check", "ship", "status", "confirm", "verify"] {
+        assert!(stdout.contains(cmd), "release --help 应列出 {cmd}");
+    }
+    assert!(!stdout.contains("publish"), "旧 publish 已移除");
+    assert!(!stdout.contains("audit"), "旧 audit 已移除");
 }
 
 #[test]
@@ -141,14 +144,9 @@ fn test_cli_story_export_writes_manifest() {
 }
 
 #[test]
-fn test_cli_release_audit_fails_on_bad_version() {
-    let d = tempfile::tempdir().unwrap();
-    let output = cli()
-        .current_dir(d.path())
-        .args(["release", "audit", "-v", "not-a-version"])
-        .output()
-        .unwrap();
-    assert!(!output.status.success(), "非法版本应失败");
+fn test_cli_release_confirm_requires_item_id() {
+    let output = cli().args(["release", "confirm"]).output().unwrap();
+    assert!(!output.status.success(), "confirm 缺 item-id 应报用法错误");
 }
 
 #[test]

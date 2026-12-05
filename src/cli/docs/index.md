@@ -14,7 +14,7 @@
 | requirement | [需求梳理](modules/requirement.md) | 用户故事文档管理 |
 | story | [用户故事地图](modules/story.md) | 地图视图与渲染数据加工 |
 | roadmap | [版本计划](modules/roadmap.md) | MVP / 未来迭代计划 |
-| release | [发布管理](modules/release.md) | 版本预检与发布 |
+| release | 见产品文档 [user-guide/release.md](../../../docs/user-guide/release.md) | 从 Release 已存在到商店可下载（五命令，实现中） |
 | doctor | [环境诊断](modules/doctor.md) | 外部工具链检查 |
 
 ## 快速导览
@@ -23,7 +23,7 @@
 qtcloud-product requirement list/show/add/edit/remove/status   # 需求梳理
 qtcloud-product story status/map/export                        # 用户故事地图
 qtcloud-product roadmap status/plan                            # 版本计划
-qtcloud-product release status/audit/publish                   # 发布管理
+qtcloud-product release check/ship/status/confirm/verify        # 发布管理（实现中）
 qtcloud-product doctor status                                  # 环境诊断
 qtcloud-product status / audit / help                          # 概览与导览
 ```

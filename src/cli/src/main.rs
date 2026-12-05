@@ -31,7 +31,7 @@ enum Commands {
         #[command(subcommand)]
         action: RoadmapAction,
     },
-    /// 发布管理：版本预检与发布
+    /// 发布管理：GitHub Release 已存在 → 应用商店可下载
     Release {
         #[command(subcommand)]
         action: ReleaseAction,
@@ -125,29 +125,82 @@ enum RoadmapAction {
 
 #[derive(Subcommand)]
 enum ReleaseAction {
-    /// 发布预检审计：版本号、Cargo.toml、CHANGELOG、工作区、标签冲突、远程
-    Audit {
-        /// 版本号。格式 `vX.Y.Z` 或 `scope/vX.Y.Z`（如 `cli/v0.1.0`）
+    /// 发布前看差什么：起点 / 策略 / 材料（只读，带判据）
+    Check {
+        /// 版本号 `vX.Y.Z` 或 `latest`（omit 时取 latest）
         #[arg(short = 'v', long)]
         version: Option<String>,
+        /// 检查范围：artifact / policy / materials（缺省全跑）
+        #[arg(long, value_delimiter = ',')]
+        scope: Vec<String>,
+        /// 把 warning 当 error（CI 用）
+        #[arg(long)]
+        strict: bool,
+        /// 机器可读输出
+        #[arg(long)]
+        json: bool,
     },
-    /// 发布版本：预检 → 确认 → tag → push → GitHub Release
-    Publish {
-        /// 版本号。格式 `vX.Y.Z` 或 `scope/vX.Y.Z`。省略时用 CHANGELOG 最新版本
-        #[arg(short = 'v', long)]
-        version: Option<String>,
-        /// 跳过用户确认
-        #[arg(long, short = 'y')]
-        yes: bool,
-        /// 强制重新发布：删除已存在的 tag 后重新创建
-        #[arg(long, short = 'f')]
-        force: bool,
-        /// 仅预览，不执行任何操作
+    /// 让某个渠道去某个版本：交接 / 单渠道补发 / 回退钉版
+    Ship {
+        /// 版本号 `vX.Y.Z` 或 `latest`；回退时给渠道名
+        version: String,
+        /// 只对某渠道生效（缺省按策略全量）
+        #[arg(long)]
+        channel: Option<String>,
+        /// 回退目标版本，仅与 --pin 同用
+        #[arg(long)]
+        to_version: Option<String>,
+        /// 回退钉版（人工动作，方向必须显式写）
+        #[arg(long)]
+        pin: bool,
+        /// 回退或补发的理由，写入审核记录
+        #[arg(long)]
+        reason: Option<String>,
+        /// 只打印交接单，不创建
         #[arg(long)]
         dry_run: bool,
+        /// 机器可读输出
+        #[arg(long)]
+        json: bool,
     },
-    /// 查看发布状态：版本号、CHANGELOG、标签、工作区
-    Status,
+    /// 现在卡在哪：渠道状态 / 人工待办 / 渠道落后
+    Status {
+        /// 版本号 `vX.Y.Z` 或 `latest`
+        #[arg(short = 'v', long)]
+        version: Option<String>,
+        /// 只取某一段：channels / inbox / drift（缺省全打）
+        #[arg(long, value_delimiter = ',')]
+        section: Vec<String>,
+        /// 持续输出变化行
+        #[arg(long)]
+        watch: bool,
+        /// 机器可读输出
+        #[arg(long)]
+        json: bool,
+    },
+    /// 替一件待办按回车（人工动作，带执行守卫）
+    Confirm {
+        /// 待办 id，取自 `release status --section inbox`
+        item_id: String,
+        /// 慢通道提交正文文件（kind=submit 时必填）
+        #[arg(long)]
+        body_file: Option<PathBuf>,
+        /// 判断依据
+        #[arg(long)]
+        note: Option<String>,
+    },
+    /// 验收终点：用户能不能在商店里下载到这一版
+    Verify {
+        /// 版本号 `vX.Y.Z` 或 `latest`
+        #[arg(short = 'v', long)]
+        version: Option<String>,
+        /// 只验某渠道
+        #[arg(long)]
+        channel: Option<String>,
+        /// 机器可读输出
+        #[arg(long)]
+        json: bool,
+    },
 }
 
 #[derive(Subcommand)]
@@ -224,22 +277,18 @@ fn run_roadmap(rp: &Path, action: RoadmapAction) -> Result<(), String> {
     }
 }
 
-fn run_release(rp: &Path, action: ReleaseAction) -> Result<(), String> {
-    match action {
-        ReleaseAction::Status => {
-            qtcloud_product_cli::release::print_status(rp);
-            Ok(())
-        }
-        ReleaseAction::Audit { version } => {
-            let v = resolve_version(rp, version)?;
-            qtcloud_product_cli::release::print_audit(rp, &v)
-        }
-        ReleaseAction::Publish { version, yes, force, dry_run } => {
-            let v = resolve_version(rp, version)?;
-            let opts = qtcloud_product_cli::release::PublishOptions { yes, dry_run, force };
-            qtcloud_product_cli::release::publish_with_status(rp, &v, &opts)
-        }
-    }
+fn run_release(_rp: &Path, action: ReleaseAction) -> Result<(), String> {
+    let cmd = match &action {
+        ReleaseAction::Check { .. } => "check",
+        ReleaseAction::Ship { .. } => "ship",
+        ReleaseAction::Status { .. } => "status",
+        ReleaseAction::Confirm { .. } => "confirm",
+        ReleaseAction::Verify { .. } => "verify",
+    };
+    Err(format!(
+        "`release {cmd}` 尚未实现。设计与签名见 docs/api-references/cli/release.md，\
+         边界见 docs/user-guide/release.md。"
+    ))
 }
 
 fn run_doctor(rp: &Path, action: DoctorAction) -> Result<(), String> {
@@ -248,17 +297,6 @@ fn run_doctor(rp: &Path, action: DoctorAction) -> Result<(), String> {
             qtcloud_product_cli::doctor::status(rp);
             Ok(())
         }
-    }
-}
-
-/// 解析版本号：显式提供或取 CHANGELOG 最新版本。
-fn resolve_version(rp: &Path, version: Option<String>) -> Result<String, String> {
-    match version {
-        Some(v) if !v.trim().is_empty() => Ok(v),
-        _ => match qtcloud_product_cli::release::changelog_version(rp) {
-            Some(v) => Ok(format!("v{}", v)),
-            None => Err("未指定版本号，且 CHANGELOG 中无版本头（用 -v vX.Y.Z 指定）".to_string()),
-        },
     }
 }
 
@@ -271,7 +309,7 @@ fn run_help() -> Result<(), String> {
     println!("  roadmap status / plan");
     println!();
     println!("生命周期:");
-    println!("  release status / audit / publish");
+    println!("  release check / ship / status / confirm / verify");
     println!();
     println!("Cross-stage:");
     println!("  doctor status");
@@ -294,7 +332,8 @@ fn run_overall_status(rp: &Path) -> Result<(), String> {
     println!();
     qtcloud_product_cli::roadmap::print_status(rp);
     println!();
-    qtcloud_product_cli::release::print_status(rp);
+    println!("发布管理\n{}", "-".repeat(50));
+    println!("  （release 五命令尚未实现：check / ship / status / confirm / verify）");
     Ok(())
 }
 
@@ -307,14 +346,8 @@ fn run_overall_audit(rp: &Path) -> Result<(), String> {
         Err(_) => all_passed = false,
     }
     println!();
-    // 发布预检：CHANGELOG 最新版本
-    if let Some(v) = qtcloud_product_cli::release::changelog_version(rp) {
-        if qtcloud_product_cli::release::print_audit(rp, &format!("v{}", v)).is_err() {
-            all_passed = false;
-        }
-    } else {
-        println!("  ⚠ 未检测到 CHANGELOG 版本头，跳过发布预检");
-    }
+    // 发布侧检查（release check）尚未实现，概览审计暂只覆盖种子数据
+    println!("  ⚠ 发布侧检查尚未实现（release check），本轮跳过");
     if all_passed {
         Ok(())
     } else {
@@ -376,20 +409,13 @@ mod tests {
     use super::*;
 
     #[test]
-    fn test_resolve_version_from_changelog() {
+    fn test_release_actions_are_unimplemented_stubs() {
         let d = tempfile::tempdir().unwrap();
-        std::fs::write(
-            d.path().join("CHANGELOG.md"),
-            "# CHANGELOG\n\n## [0.3.0] - 2026-08-16\n\n- x\n",
+        let err = run_release(
+            d.path(),
+            ReleaseAction::Check { version: None, scope: vec![], strict: false, json: false },
         )
-        .unwrap();
-        assert_eq!(resolve_version(d.path(), None).unwrap(), "v0.3.0");
-        assert_eq!(resolve_version(d.path(), Some("cli/v0.1.0".to_string())).unwrap(), "cli/v0.1.0");
-    }
-
-    #[test]
-    fn test_resolve_version_missing() {
-        let d = tempfile::tempdir().unwrap();
-        assert!(resolve_version(d.path(), None).is_err());
+        .unwrap_err();
+        assert!(err.contains("尚未实现"), "旧实现已删除，新命令应报未实现：{err}");
     }
 }

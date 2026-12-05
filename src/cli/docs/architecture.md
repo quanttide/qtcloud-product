@@ -34,7 +34,7 @@ CLI 以用户故事文档为事实源（`docs/dev-guide/prd/stories/stories/<act
 requirement list / show / add / edit / remove / status
 story status / map / export
 roadmap status / plan
-release status / audit / publish
+release check / ship / status / confirm / verify   # 起点：GitHub Release 已存在
 doctor status
 ```
 
@@ -87,8 +87,9 @@ doctor status       工具链安装状态
 读 source + 对照标准判定 pass/fail。
 
 ```
-release audit   版本格式/Cargo.toml/CHANGELOG/工作区/本地tag/远程tag 6 项
-audit           聚合：渲染数据校验 + 发布预检
+release check --scope artifact,policy,materials   起点三项 / 策略 / 商店材料，三态 pass·fail·skip
+release verify                                    商店可下载判据（downloadable）
+audit                                             聚合：渲染数据校验
 ```
 
 输出：✅/❌。门禁不达标退出码 1。
@@ -101,7 +102,8 @@ audit           聚合：渲染数据校验 + 发布预检
 requirement add/edit/remove   写故事文档
 story export                  加工 assets/data/ 渲染数据 + 同步 manifest
 roadmap plan                  写版本计划文档
-release publish               预检 → 确认 → tag → push → GitHub Release
+release ship                  交接单（幂等）/ 补发 / 回退钉版 `--pin`
+release confirm               替待办按回车（人工守卫，非交互退出 4）
 ```
 
 ## 数据流：用户故事 → Studio 渲染数据
@@ -125,9 +127,13 @@ StoryMapCanvas 渲染（活动分组 → 任务列 → 故事卡片）
 
 ## 发布流程
 
-三阶段架构（Plan → Confirm → Execute），预检不通过即中止，绝不带病发布。
-版本号格式 `vX.Y.Z` 或 `scope/vX.Y.Z`（如 `cli/v0.1.0`）。dry-run 只走
-Plan + 预览，不产生任何副作用。详见 [modules/release.md](modules/release.md)。
+`release` 域只管「GitHub Release 已存在 → 应用商店可下载」这一段：认起点、定策略备材料、
+交接、人工卡点、验收可下载。打 tag、发制品、上传与晋升执行、CI 与门禁脚本不在这里——
+起点之前归上游，执行侧归 `qtcloud-devops`。
+
+版本号格式 `vX.Y.Z` 或 `latest`。设计正本在仓根
+[docs/user-guide/release.md](../../../docs/user-guide/release.md) 与
+[docs/api-references/cli/release.md](../../../docs/api-references/cli/release.md)。
 
 ## 设计决策
 
