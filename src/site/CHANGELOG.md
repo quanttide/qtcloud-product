@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## [0.1.0-beta.3] - 2026-12-05
+
+### Fixed
+
+- 产品状态图里的版本号不再硬编码：改吃 `src/scripts/gen-versions.mjs` 生成的 `versions.json`，与 Lite 同源。此前图上写着官网 `0.1.0-alpha.10`，实际已到 `beta.2`
+- 文档措辞精确化：官网不承载「实时发布状态」，但承载「产品成熟度」
+
 ## [0.1.0-beta.2] - 2026-12-05
 
 ### Changed

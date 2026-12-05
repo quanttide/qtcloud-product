@@ -1,0 +1,43 @@
+{
+  "generatedAt": "2026-12-05T10:40:59.449Z",
+  "product": "0.1.0",
+  "parts": [
+    {
+      "name": "官网",
+      "scope": "site",
+      "ver": "0.1.0-beta.3",
+      "stage": 4
+    },
+    {
+      "name": "工作台",
+      "scope": "studio",
+      "ver": "0.1.0-beta.3",
+      "stage": 3
+    },
+    {
+      "name": "服务端",
+      "scope": "provider",
+      "ver": "0.1.0",
+      "stage": 3
+    },
+    {
+      "name": "命令行",
+      "scope": "cli",
+      "ver": "0.1.0",
+      "stage": 2
+    },
+    {
+      "name": "Lite",
+      "scope": "lite",
+      "ver": "0.1.0-beta.2",
+      "stage": 3
+    }
+  ],
+  "stageNote": {
+    "site": "4 上线 · 有线上地址 product.cloud.quanttide.com",
+    "studio": "3 预览 · Flutter 界面代码在，未发布",
+    "provider": "3 预览 · Go handler 与测试在，未部署",
+    "cli": "2 骨架 · release 四动词调用即返回「尚未实现」",
+    "lite": "3 预览 · 第一屏可本地运行，未接服务端"
+  }
+}

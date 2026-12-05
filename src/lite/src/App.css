@@ -7,7 +7,7 @@
 }
 
 .head {
-  padding-bottom: 1.1rem;
+  padding-bottom: 1rem;
   border-bottom: 1px solid var(--line);
 }
 
@@ -18,8 +18,8 @@
 }
 
 .head h1 {
-  margin: 0.35rem 0 0;
-  font-size: 2.4rem;
+  margin: 0.3rem 0 0;
+  font-size: 2.2rem;
   font-weight: 800;
   letter-spacing: -0.02em;
   color: #3f4a45;
@@ -27,60 +27,114 @@
 
 .seen {
   margin-top: 0.25rem;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   color: #9aa29c;
 }
 
-.parts {
+/* 四站进度：手机上是竖列 */
+.stations {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+}
+
+.st {
+  display: grid;
+  grid-template-columns: 2.2rem 1fr auto auto;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid #eceef0;
+}
+
+.no {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #b3aca0;
+}
+
+.nm {
+  font-size: 1rem;
+  font-weight: 800;
+  color: #2b332f;
+}
+
+.badge {
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 0.16rem 0.5rem;
+  border-radius: 999px;
+  background: #f0ece1;
+  color: #8b8574;
+}
+
+.st.done .badge {
+  background: #eee6d3;
+  color: #8a6f34;
+}
+
+.st.pending .badge {
+  background: #f4f5f6;
+  color: #a7aeb3;
+}
+
+.at {
+  font-size: 0.72rem;
+  color: #b3aca0;
+}
+
+.note {
+  margin-top: 0.8rem;
+  font-size: 0.8rem;
+  color: #9aa29c;
+}
+
+/* 第二屏：各组件版本 */
+.versions {
+  margin-top: 2rem;
+  padding-top: 1.2rem;
+  border-top: 1px solid var(--line);
+}
+
+.versions h2 {
+  margin: 0 0 0.6rem;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #9a8552;
+}
+
+.versions ul {
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
-.parts li {
-  padding: 1rem 0;
-  border-bottom: 1px solid #eceef0;
-}
-
-.line {
-  display: flex;
+.versions li {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
   align-items: baseline;
-  justify-content: space-between;
   gap: 0.6rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #f1f3f4;
 }
 
 .pname {
-  font-size: 1.02rem;
-  font-weight: 800;
-  color: #2b332f;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #3a4340;
 }
 
 .pver {
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   color: #9aa29c;
 }
 
-.track {
-  display: flex;
-  gap: 4px;
-  margin-top: 0.55rem;
-}
-
-.seg {
-  flex: 1;
-  height: 6px;
-  border-radius: 3px;
-  background: #e8ebee;
-}
-
-.seg.on {
-  background: #cbbf9f;
-}
-
-.stage {
-  margin-top: 0.4rem;
-  font-size: 0.8rem;
+.pstage {
+  font-size: 0.74rem;
   color: #8b8574;
+  min-width: 2.4rem;
+  text-align: right;
 }
 
 footer {

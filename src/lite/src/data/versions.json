@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-05T10:33:43.241Z",
+  "generatedAt": "2026-12-05T10:40:59.449Z",
   "product": "0.1.0",
   "parts": [
     {
       "name": "官网",
       "scope": "site",
-      "ver": "0.1.0-beta.2",
+      "ver": "0.1.0-beta.3",
       "stage": 4
     },
     {
@@ -29,7 +29,7 @@
     {
       "name": "Lite",
       "scope": "lite",
-      "ver": "0.1.0-beta.1",
+      "ver": "0.1.0-beta.2",
       "stage": 3
     }
   ],
@@ -38,6 +38,6 @@
     "studio": "3 预览 · Flutter 界面代码在，未发布",
     "provider": "3 预览 · Go handler 与测试在，未部署",
     "cli": "2 骨架 · release 四动词调用即返回「尚未实现」",
-    "lite": "3 预览 · 第一屏可本地构建运行，未上线"
+    "lite": "3 预览 · 第一屏可本地运行，未接服务端"
   }
 }
