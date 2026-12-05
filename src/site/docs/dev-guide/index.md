@@ -12,6 +12,10 @@ src/site/
 └── vite.config.ts / vitest.config.ts
 ```
 
+## 设计
+
+[视觉语言：把主张变成看得见的东西](visual-language.md)——主张到视觉的映射规则与反例。
+
 ## 命令
 
 ```bash
