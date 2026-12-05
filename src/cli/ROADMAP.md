@@ -15,13 +15,13 @@
 
 ### 发布（0.2.0：按新设计重做 release 域）
 
-旧三命令 `status / audit / publish` 已删除，改五动词：`check / ship / status / confirm / verify`。
+旧三命令 `status / audit / publish` 已删除，改 Terraform 形态四动词：`validate / plan / show / apply`。
 
-- [ ] `release check`：`--scope artifact|policy|materials`，三态 pass / fail / skip，`skip` 必须带理由
-- [ ] `release ship`：幂等交接（同版本同渠道集合返回原 handoff_id）；`--pin --to-version` 回退，方向显式
-- [ ] `release status`：三段输出（channels / inbox / drift），`--section` 取单段，`--watch` 跟变化
-- [ ] `release confirm`：只由人执行，非交互或自动化身份退出 4；提交前比对制品 digest 与待办记录
-- [ ] `release verify`：`downloadable` 布尔判据，只上传未验收按没发处理（退出码 3）
+- [ ] `release validate`：`--scope artifact|policy|materials`，三态 pass / fail / skip，`skip` 无理由视为 fail
+- [ ] `release plan`：算出渠道 `from` → `to` 与 `action`，`-out` 存计划文件（含 `artifact.sha256`）
+- [ ] `release show`：三段输出（channels / inbox / drift），判据 `downloadable`
+- [ ] `release apply`：吃计划文件或现算并交互确认；执行前比对制品 digest，过期退出 3
+- [ ] `apply` 守卫：非交互终端或自动化身份退出 4，不设 `--force` / `--yes` / `-auto-approve`
 - [ ] 全局 `--json` 外层统一 `{ ok, command, version, data, errors, exit_code }`
 - [ ] `qtcloud-devops` 侧状态回报接口（渠道 revision / state）
 

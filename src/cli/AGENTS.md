@@ -90,7 +90,7 @@ credential helper（如 `gh auth setup-git`），不存在此问题。
 - 名词层：`requirement list / show / add / edit / remove / status` — 用户故事管理
 - 名词层：`story status / map / export` — 故事地图视图与数据加工
 - 名词层：`roadmap status / plan` — 版本计划
-- 名词层：`release check / ship / status / confirm / verify` — 发布管理（起点：Release 已存在）
+- 名词层：`release validate / plan / show / apply` — 发布管理（起点：Release 已存在）
 - 名词层：`doctor status` — 环境诊断
 - 动词层（演进）：`clarify / design / plan / accept / operate` — 阶段工作流
 - `status / audit / help` — 概览与导览

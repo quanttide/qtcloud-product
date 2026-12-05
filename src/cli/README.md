@@ -8,7 +8,7 @@
 
 - **Rust 工具链**：`rustup` + `cargo`
 - **git**：仓库读取与工作区检测
-- **gh**（可选）：读取 GitHub Release 资产与校验和（`release check` / `release verify` 用）
+- **gh**（可选）：读取 GitHub Release 资产与校验和（`release validate` / `release show` 用）
 
 ### 从源码安装
 
@@ -26,7 +26,7 @@ cargo install --path .
 qtcloud-product requirement list/show/add/edit/remove/status   # 需求梳理
 qtcloud-product story status/map/export                        # 用户故事地图
 qtcloud-product roadmap status/plan                            # 版本计划
-qtcloud-product release status/audit/publish                   # 发布管理
+qtcloud-product release validate/plan/show/apply               # 发布管理
 qtcloud-product doctor status                                  # 环境诊断
 qtcloud-product status / audit / help                          # 概览与导览
 ```
@@ -91,21 +91,19 @@ qtcloud-product roadmap plan --output docs/dev-guide/prd/stories/roadmaps/README
 
 ### 发布（实现中）
 
-`release` 域只管「GitHub Release 已存在 → 应用商店可下载」这一段，五条命令一次意图一条：
+`release` 域只管「GitHub Release 已存在 → 应用商店可下载」这一段，形态同 Terraform：先计划、后执行。
 
 ```bash
-qtcloud-product release check -v v0.3.0 --scope artifact   # 起点：公开地址 / 校验和 / 命名
-qtcloud-product release check -v v0.3.0 --scope materials  # 商店材料：metainfo / 截图 / 声明
-qtcloud-product release ship v0.3.0                        # 交接给 qtcloud-devops（幂等）
-qtcloud-product release status                             # 渠道状态 / 人工待办 / 渠道落后
-qtcloud-product release confirm <item-id>                  # 人工按回车（approve / submit）
-qtcloud-product release verify -v v0.3.0                   # 用户能不能下载到
+qtcloud-product release validate -v v0.3.0                  # 配置与材料合法吗
+qtcloud-product release plan -v v0.3.0 -out plan.json       # 这次要改什么（可存文件给人审）
+qtcloud-product release show -v v0.3.0                      # 现在停在哪
+qtcloud-product release apply plan.json                     # 照计划执行（人执行）
 ```
 
 打 tag、发制品、上传与晋升执行不在这里——起点之前归上游，执行侧归 `qtcloud-devops`。
 签名与退出码见 [docs/api-references/cli/release.md](../../api-references/cli/release.md)。
 
-> 当前版本（0.1.x）这五条命令只有骨架，调用返回「尚未实现」；0.2.0 落地。
+> 当前 0.1.x 这四条命令只有骨架，调用返回「尚未实现」；0.2.0 落地。
 
 ### 概览与诊断
 
@@ -120,7 +118,7 @@ qtcloud-product help                          # 快速导览
 
 - 用户故事文档是需求的事实源；Studio 只渲染，不修改数据
 - `story export` 保留人工维护字段，仅重建故事地图结构
-- `release check` 与 `release verify` 只读带判据；`release ship` / `release confirm` 有副作用，人工闸门按身份拒绝
+- `release validate` / `plan` / `show` 只读；`release apply` 有副作用，非交互或自动化身份一律退出 4
 - 网络 git 操作（push / ls-remote）使用系统 git 命令，而非 git2
 
 ## 开发

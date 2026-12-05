@@ -40,7 +40,7 @@ CLI 现状：`requirement add`（手工录入）→ `story map`（生成视图�
 
 ### 4. 质量门禁只有发布侧，没有需求侧
 
-- CLI 的 status / audit / action 三分法清晰，但 audit 目前只有 `release check`（起点/策略/材料）
+- CLI 的 status / audit / action 三分法清晰，但 audit 目前只有 `release validate`（起点/策略/材料）
 - 规格 R4（视角一致性）、R5（颗粒度一致性）、R8（明确性）是需求质量门禁——CLI 无需求侧 audit（无"检查所有故事是否'用户要…'句式""颗粒度是否一致""是否有来源"）
 - status / audit / action 架构恰好能承载需求 audit——缺的是实现，不是架构
 
@@ -99,7 +99,7 @@ operate                          # 运营阶段工作流
 requirement list / show / add / edit / remove / status
 story status / map / export
 roadmap status / plan
-release check / ship / status / confirm / verify   # release 保留：跨阶段交付动作，不属于五阶段
+release validate / plan / show / apply             # release 保留：跨阶段交付动作，不属于五阶段
 doctor status
 ```
 
@@ -124,5 +124,5 @@ persona: 产研负责人                   # 用户画像（R7）
 
 - 保持"用户故事文档是事实源、Studio 只渲染"的架构不变
 - 捕捉/评审是对 `requirement` 模块的扩展，不引入新的领域抽象
-- 需求侧 audit 复用 status / audit / action 三分法，与 `release check` 并列
+- 需求侧 audit 复用 status / audit / action 三分法，与 `release validate` 并列
 - 动词层编排名词层，不复制名词实现；名词层保持现状兼容

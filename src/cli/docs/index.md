@@ -23,7 +23,7 @@
 qtcloud-product requirement list/show/add/edit/remove/status   # 需求梳理
 qtcloud-product story status/map/export                        # 用户故事地图
 qtcloud-product roadmap status/plan                            # 版本计划
-qtcloud-product release check/ship/status/confirm/verify        # 发布管理（实现中）
+qtcloud-product release validate/plan/show/apply                # 发布管理（实现中）
 qtcloud-product doctor status                                  # 环境诊断
 qtcloud-product status / audit / help                          # 概览与导览
 ```

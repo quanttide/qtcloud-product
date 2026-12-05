@@ -48,8 +48,9 @@ cargo test
 cargo clippy -- -D warnings
 # 3. 发布：打 tag 与出制品由上游发布流程负责（或 qtcloud-devops），
 #    本 CLI 的 release 域从「Release 已存在」开始，负责交接与验收
-qtcloud-product release check -v vX.Y.Z
-qtcloud-product release ship vX.Y.Z
+qtcloud-product release validate -v vX.Y.Z
+qtcloud-product release plan -v vX.Y.Z -out plan.json
+qtcloud-product release apply plan.json   # 由人执行
 ```
 
 ## 测试组织

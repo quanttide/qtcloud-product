@@ -51,11 +51,12 @@ fn test_cli_release_help() {
     let output = cli().args(["release", "--help"]).output().unwrap();
     assert!(output.status.success());
     let stdout = String::from_utf8_lossy(&output.stdout);
-    for cmd in ["check", "ship", "status", "confirm", "verify"] {
+    for cmd in ["validate", "plan", "show", "apply"] {
         assert!(stdout.contains(cmd), "release --help 应列出 {cmd}");
     }
-    assert!(!stdout.contains("publish"), "旧 publish 已移除");
-    assert!(!stdout.contains("audit"), "旧 audit 已移除");
+    for old in ["publish", "audit", "check", "ship", "confirm", "verify"] {
+        assert!(!stdout.contains(old), "旧命令 {old} 应已移除");
+    }
 }
 
 #[test]
@@ -144,9 +145,9 @@ fn test_cli_story_export_writes_manifest() {
 }
 
 #[test]
-fn test_cli_release_confirm_requires_item_id() {
-    let output = cli().args(["release", "confirm"]).output().unwrap();
-    assert!(!output.status.success(), "confirm 缺 item-id 应报用法错误");
+fn test_cli_release_validate_is_stub_and_fails() {
+    let output = cli().args(["release", "validate"]).output().unwrap();
+    assert!(!output.status.success(), "0.1.x 未实现，应返回非零");
 }
 
 #[test]

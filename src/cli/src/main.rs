@@ -31,7 +31,7 @@ enum Commands {
         #[command(subcommand)]
         action: RoadmapAction,
     },
-    /// 发布管理：GitHub Release 已存在 → 应用商店可下载
+    /// 发布管理：GitHub Release 已存在 → 应用商店可下载（validate / plan / show / apply）
     Release {
         #[command(subcommand)]
         action: ReleaseAction,
@@ -125,9 +125,9 @@ enum RoadmapAction {
 
 #[derive(Subcommand)]
 enum ReleaseAction {
-    /// 发布前看差什么：起点 / 策略 / 材料（只读，带判据）
-    Check {
-        /// 版本号 `vX.Y.Z` 或 `latest`（omit 时取 latest）
+    /// 配置与材料合法吗：起点 / 策略 / 材料（只读，三态）
+    Validate {
+        /// 版本号 `vX.Y.Z` 或 `latest`
         #[arg(short = 'v', long)]
         version: Option<String>,
         /// 检查范围：artifact / policy / materials（缺省全跑）
@@ -140,63 +140,37 @@ enum ReleaseAction {
         #[arg(long)]
         json: bool,
     },
-    /// 让某个渠道去某个版本：交接 / 单渠道补发 / 回退钉版
-    Ship {
-        /// 版本号 `vX.Y.Z` 或 `latest`；回退时给渠道名
-        version: String,
-        /// 只对某渠道生效（缺省按策略全量）
-        #[arg(long)]
-        channel: Option<String>,
-        /// 回退目标版本，仅与 --pin 同用
-        #[arg(long)]
-        to_version: Option<String>,
-        /// 回退钉版（人工动作，方向必须显式写）
-        #[arg(long)]
-        pin: bool,
-        /// 回退或补发的理由，写入审核记录
-        #[arg(long)]
-        reason: Option<String>,
-        /// 只打印交接单，不创建
-        #[arg(long)]
-        dry_run: bool,
+    /// 这次要改什么：渠道 from → to、门禁结论、待人工项（只读）
+    Plan {
+        /// 版本号 `vX.Y.Z` 或 `latest`
+        #[arg(short = 'v', long)]
+        version: Option<String>,
+        /// 把计划写成文件，交给人审阅或交给 apply
+        #[arg(long = "out")]
+        out: Option<PathBuf>,
         /// 机器可读输出
         #[arg(long)]
         json: bool,
     },
-    /// 现在卡在哪：渠道状态 / 人工待办 / 渠道落后
-    Status {
+    /// 现在停在哪：渠道版本 / 待办 / 落后差（只读）
+    Show {
         /// 版本号 `vX.Y.Z` 或 `latest`
         #[arg(short = 'v', long)]
         version: Option<String>,
         /// 只取某一段：channels / inbox / drift（缺省全打）
         #[arg(long, value_delimiter = ',')]
         section: Vec<String>,
-        /// 持续输出变化行
-        #[arg(long)]
-        watch: bool,
         /// 机器可读输出
         #[arg(long)]
         json: bool,
     },
-    /// 替一件待办按回车（人工动作，带执行守卫）
-    Confirm {
-        /// 待办 id，取自 `release status --section inbox`
-        item_id: String,
-        /// 慢通道提交正文文件（kind=submit 时必填）
-        #[arg(long)]
-        body_file: Option<PathBuf>,
-        /// 判断依据
-        #[arg(long)]
-        note: Option<String>,
-    },
-    /// 验收终点：用户能不能在商店里下载到这一版
-    Verify {
-        /// 版本号 `vX.Y.Z` 或 `latest`
+    /// 照计划执行（人工动作，带执行守卫；非交互或自动化身份退出 4）
+    Apply {
+        /// 计划文件；不给则现算并要求交互确认
+        plan_file: Option<PathBuf>,
+        /// 版本号 `vX.Y.Z` 或 `latest`（无计划文件时用）
         #[arg(short = 'v', long)]
         version: Option<String>,
-        /// 只验某渠道
-        #[arg(long)]
-        channel: Option<String>,
         /// 机器可读输出
         #[arg(long)]
         json: bool,
@@ -279,11 +253,10 @@ fn run_roadmap(rp: &Path, action: RoadmapAction) -> Result<(), String> {
 
 fn run_release(_rp: &Path, action: ReleaseAction) -> Result<(), String> {
     let cmd = match &action {
-        ReleaseAction::Check { .. } => "check",
-        ReleaseAction::Ship { .. } => "ship",
-        ReleaseAction::Status { .. } => "status",
-        ReleaseAction::Confirm { .. } => "confirm",
-        ReleaseAction::Verify { .. } => "verify",
+        ReleaseAction::Validate { .. } => "validate",
+        ReleaseAction::Plan { .. } => "plan",
+        ReleaseAction::Show { .. } => "show",
+        ReleaseAction::Apply { .. } => "apply",
     };
     Err(format!(
         "`release {cmd}` 尚未实现。设计与签名见 docs/api-references/cli/release.md，\
@@ -309,7 +282,7 @@ fn run_help() -> Result<(), String> {
     println!("  roadmap status / plan");
     println!();
     println!("生命周期:");
-    println!("  release check / ship / status / confirm / verify");
+    println!("  release validate / plan / show / apply");
     println!();
     println!("Cross-stage:");
     println!("  doctor status");
@@ -346,8 +319,8 @@ fn run_overall_audit(rp: &Path) -> Result<(), String> {
         Err(_) => all_passed = false,
     }
     println!();
-    // 发布侧检查（release check）尚未实现，概览审计暂只覆盖种子数据
-    println!("  ⚠ 发布侧检查尚未实现（release check），本轮跳过");
+    // 发布侧检查（release validate）尚未实现，概览审计暂只覆盖种子数据
+    println!("  ⚠ 发布侧检查尚未实现（release validate），本轮跳过");
     if all_passed {
         Ok(())
     } else {
@@ -413,7 +386,7 @@ mod tests {
         let d = tempfile::tempdir().unwrap();
         let err = run_release(
             d.path(),
-            ReleaseAction::Check { version: None, scope: vec![], strict: false, json: false },
+            ReleaseAction::Validate { version: None, scope: vec![], strict: false, json: false },
         )
         .unwrap_err();
         assert!(err.contains("尚未实现"), "旧实现已删除，新命令应报未实现：{err}");

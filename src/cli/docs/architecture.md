@@ -34,7 +34,7 @@ CLI 以用户故事文档为事实源（`docs/dev-guide/prd/stories/stories/<act
 requirement list / show / add / edit / remove / status
 story status / map / export
 roadmap status / plan
-release check / ship / status / confirm / verify   # 起点：GitHub Release 已存在
+release validate / plan / show / apply             # 起点：GitHub Release 已存在
 doctor status
 ```
 
@@ -76,7 +76,7 @@ operate                          # 运营阶段：观测 → 找结构
 requirement status  用户故事数量/阶段/状态分布
 story status        活动/任务/故事三层统计
 roadmap status      版本计划目录与故事分布
-release status      版本号/CHANGELOG/标签/工作区
+release show        渠道版本/待办/落后差
 doctor status       工具链安装状态
 ```
 
@@ -87,8 +87,8 @@ doctor status       工具链安装状态
 读 source + 对照标准判定 pass/fail。
 
 ```
-release check --scope artifact,policy,materials   起点三项 / 策略 / 商店材料，三态 pass·fail·skip
-release verify                                    商店可下载判据（downloadable）
+release validate --scope artifact,policy,materials  起点三项 / 策略 / 商店材料，三态 pass·fail·skip
+release show --section channels                    商店可下载判据（downloadable）
 audit                                             聚合：渲染数据校验
 ```
 
@@ -102,8 +102,8 @@ audit                                             聚合：渲染数据校验
 requirement add/edit/remove   写故事文档
 story export                  加工 assets/data/ 渲染数据 + 同步 manifest
 roadmap plan                  写版本计划文档
-release ship                  交接单（幂等）/ 补发 / 回退钉版 `--pin`
-release confirm               替待办按回车（人工守卫，非交互退出 4）
+release plan                  变更计划（渠道 from → to、门禁、待人工项），`-out` 存文件
+release apply                 照计划执行（人工守卫，非交互退出 4）
 ```
 
 ## 数据流：用户故事 → Studio 渲染数据
