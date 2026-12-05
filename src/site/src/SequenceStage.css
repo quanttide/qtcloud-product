@@ -1,0 +1,204 @@
+.stage {
+  position: relative;
+  margin: 2.5rem 0 0;
+  padding: 2rem 0 3.4rem;
+  min-height: 16rem;
+}
+
+.stageInner {
+  position: relative;
+  height: 11rem;
+  overflow: hidden;
+}
+
+/* 镜头：所有位移缩放都发生在这一层 */
+.camera {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 50%;
+  transition: transform 1.15s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.stage[data-phase='1'] .camera { transform: scale(0.88); }
+.stage[data-phase='2'] .camera { transform: scale(1.04); }
+.stage[data-phase='3'] .camera { transform: scale(1.04) translateX(-3%); }
+.stage[data-phase='4'] .camera { transform: scale(1.16) translateX(5%); }
+.stage[data-phase='5'] .camera { transform: scale(0.94); }
+
+/* 第一幕：散着的东西 */
+.chaos {
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.8s ease, transform 0.9s ease;
+}
+
+.chip {
+  position: absolute;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  background: #f1eee6;
+  border: 1px dashed #d8d2c4;
+  color: #8b8574;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.c1 { left: 8%; top: 22%; transform: rotate(-6deg); }
+.c2 { left: 30%; top: 56%; transform: rotate(4deg); }
+.c3 { left: 54%; top: 18%; transform: rotate(-3deg); }
+.c4 { left: 72%; top: 52%; transform: rotate(5deg); }
+.c5 { left: 86%; top: 26%; transform: rotate(-5deg); }
+
+.stage[data-phase='2'] .chaos,
+.stage[data-phase='3'] .chaos,
+.stage[data-phase='4'] .chaos,
+.stage[data-phase='5'] .chaos {
+  opacity: 0;
+  transform: scale(0.7);
+}
+
+/* 编排好的顺序：节点按 left 位移，两套坐标即两幕 */
+.line {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.7s ease;
+}
+
+.stage[data-phase='2'] .line,
+.stage[data-phase='3'] .line,
+.stage[data-phase='4'] .line,
+.stage[data-phase='5'] .line {
+  opacity: 1;
+}
+
+.rail,
+.progress {
+  position: absolute;
+  top: 50%;
+  height: 2px;
+  transform: translateY(-50%);
+}
+
+.rail {
+  left: 4%;
+  right: 8%;
+  background: #e6e1d4;
+}
+
+.progress {
+  left: 4%;
+  width: 0;
+  background: #b39a63;
+  transition: width 1s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.node {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 0.42rem 0.85rem;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid #d8d2c4;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #55605c;
+  transition: left 1s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.7s ease,
+    background 0.7s ease, color 0.7s ease, border-color 0.7s ease;
+}
+
+/* 默认（未编排）：顺序是乱的 */
+.n1 { left: 42%; }
+.n2 { left: 6%; }
+.n3 { left: 74%; }
+.n4 { left: 24%; }
+
+/* 编排后：快通道先行，里程碑压轴 */
+.stage[data-phase='3'] .n1,
+.stage[data-phase='4'] .n1,
+.stage[data-phase='5'] .n1 { left: 4%; }
+.stage[data-phase='3'] .n2,
+.stage[data-phase='4'] .n2,
+.stage[data-phase='5'] .n2 { left: 26%; }
+.stage[data-phase='3'] .n3,
+.stage[data-phase='4'] .n3,
+.stage[data-phase='5'] .n3 { left: 48%; }
+.stage[data-phase='3'] .n4,
+.stage[data-phase='4'] .n4,
+.stage[data-phase='5'] .n4 { left: 70%; }
+
+.stage[data-phase='3'] .progress,
+.stage[data-phase='4'] .progress,
+.stage[data-phase='5'] .progress { width: 66%; }
+
+/* 拖动编排的小圆点 */
+.dragDot {
+  position: absolute;
+  top: 50%;
+  left: 42%;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: #b39a63;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  transition: left 1s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.6s ease;
+}
+
+.stage[data-phase='2'] .dragDot { opacity: 1; left: 74%; }
+.stage[data-phase='3'] .dragDot { opacity: 0; left: 4%; }
+
+/* 第四幕：景深——其余退后，只留要你点头的那一个 */
+.stage[data-phase='4'] .node.n1,
+.stage[data-phase='4'] .node.n2,
+.stage[data-phase='4'] .node.n4 { opacity: 0.28; }
+
+.stage[data-phase='4'] .node.held,
+.stage[data-phase='5'] .node.held {
+  background: #b39a63;
+  border-color: #b39a63;
+  color: #fff;
+  box-shadow: 0 0 0 6px rgba(179, 154, 99, 0.16);
+}
+
+.stage[data-phase='4'] .node.held { animation: nod 2.2s ease-in-out infinite; }
+
+@keyframes nod {
+  0%, 100% { box-shadow: 0 0 0 5px rgba(179, 154, 99, 0.14); }
+  50% { box-shadow: 0 0 0 11px rgba(179, 154, 99, 0.06); }
+}
+
+/* 字幕：每幕只有几个字 */
+.caption {
+  position: absolute;
+  left: 0;
+  bottom: 0.4rem;
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #8a7b57;
+}
+
+.replay {
+  position: absolute;
+  right: 0;
+  bottom: 0.2rem;
+  padding: 0.25rem 0.7rem;
+  border: 1px solid #e4e0d6;
+  border-radius: 999px;
+  background: #fff;
+  color: #8a938f;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .camera,
+  .node,
+  .progress,
+  .chaos,
+  .dragDot { transition: none; }
+  .stage[data-phase='4'] .node.held { animation: none; }
+}

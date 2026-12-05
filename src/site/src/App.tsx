@@ -1,93 +1,7 @@
 import './App.css'
+import SequenceStage from './SequenceStage'
 
-// 首屏：以图形承担表达，文字只留必要标签。文案事实源 docs/intro，视觉规范 docs/dev-guide/visual-language.md
-
-// 左侧「散乱的重想」：位置写死，避免每次渲染抖动
-const SCATTER = [
-  { x: 28, y: 38, a: -22, l: 46 },
-  { x: 96, y: 22, a: 14, l: 62 },
-  { x: 150, y: 62, a: -8, l: 38 },
-  { x: 44, y: 96, a: 34, l: 54 },
-  { x: 118, y: 118, a: -30, l: 44 },
-  { x: 196, y: 34, a: 12, l: 34 },
-  { x: 24, y: 158, a: -14, l: 58 },
-  { x: 88, y: 176, a: 20, l: 40 },
-  { x: 168, y: 148, a: -26, l: 48 },
-  { x: 212, y: 96, a: 8, l: 30 },
-  { x: 140, y: 206, a: 16, l: 52 },
-  { x: 58, y: 224, a: -18, l: 36 },
-]
-
-function Scatter() {
-  return (
-    <g className="scatter" aria-hidden="true">
-      {SCATTER.map((s, i) => (
-        <line
-          key={i}
-          x1={s.x}
-          y1={s.y}
-          x2={s.x + Math.cos((s.a * Math.PI) / 180) * s.l}
-          y2={s.y + Math.sin((s.a * Math.PI) / 180) * s.l}
-          strokeWidth={i % 3 === 0 ? 3 : 2}
-        />
-      ))}
-      {[0, 1, 2, 3].map((i) => (
-        <circle key={`d${i}`} cx={[70, 132, 186, 46][i]} cy={[136, 84, 176, 196][i]} r={i === 1 ? 6 : 4} />
-      ))}
-    </g>
-  )
-}
-
-// 中间收束：散乱的点汇成三条轨道
-const FLOWS = [
-  { from: 132, to: 118, d: 'M250 96 C320 96, 350 118, 404 118' },
-  { from: 70, to: 190, d: 'M250 140 C320 140, 350 190, 404 190' },
-  { from: 186, to: 262, d: 'M250 180 C320 200, 350 262, 404 262' },
-]
-
-function Flows() {
-  return (
-    <g className="flows" aria-hidden="true">
-      {FLOWS.map((f, i) => (
-        <path key={i} d={f.d} strokeWidth={2} />
-      ))}
-    </g>
-  )
-}
-
-const TRACKS = [
-  { y: 118, label: '自动往前', knobX: 520 },
-  { y: 190, label: '等你点头', knobX: 604, held: true },
-  { y: 262, label: '按你说的', knobX: 480 },
-]
-
-function Tracks() {
-  return (
-    <g className="tracks">
-      {TRACKS.map((t) => (
-        <g key={t.label} className={`track${t.held ? ' held' : ''}`}>
-          <rect x={404} y={t.y - 15} width={432} height={30} rx={15} className="rail" />
-          <rect x={t.knobX} y={t.y - 15} width={132} height={30} rx={15} className="knobShape" />
-          <text x={t.knobX + 66} y={t.y + 5} textAnchor="middle" className="knobText">
-            {t.label}
-          </text>
-          <circle cx={824} cy={t.y} r={5} className="outlet" />
-        </g>
-      ))}
-    </g>
-  )
-}
-
-function Pipeline() {
-  return (
-    <svg className="pipeline" viewBox="0 0 860 300" role="img"
-      aria-label="散乱的判断收束成三条可调轨道：自动往前、等你点头、按你说的">
-      <Scatter />
-      <Flows />
-      <Tracks />
-    </svg>
-  )
-}
+// 首屏：动画承担叙事（编排顺序 + 顺序上的决定），文字只留主张与极短标签
 
 const GATES = [
   {
@@ -149,9 +63,7 @@ function App() {
         <h1>发布不该每次都从头想一遍。</h1>
       </header>
 
-      <section className="visual" aria-label="散乱的判断收束成可调的轨道">
-        <Pipeline />
-      </section>
+      <SequenceStage />
 
       <section className="advice" aria-label="它会这样提醒">
         <span className="tag">它会这样提醒你</span>

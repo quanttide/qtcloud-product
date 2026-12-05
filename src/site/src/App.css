@@ -24,72 +24,8 @@
   letter-spacing: -0.01em;
 }
 
-/* 图形主体 */
-.visual {
-  margin: 3rem 0 0;
-}
-
-.pipeline {
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-
-.scatter line {
-  stroke: #d9d4c7;
-  stroke-linecap: round;
-}
-
-.scatter circle {
-  fill: #d9d4c7;
-}
-
-.flows path {
-  fill: none;
-  stroke: #c9c2b0;
-  stroke-dasharray: 5 6;
-}
-
-.track .rail {
-  fill: #f2efe8;
-  stroke: #e2ddd0;
-}
-
-.track .knobShape {
-  fill: #fff;
-  stroke: #cbbf9f;
-  animation: breathe 4.5s ease-in-out infinite;
-}
-
-.track.held .knobShape {
-  fill: #b39a63;
-  stroke: #b39a63;
-  animation: none;
-}
-
-.knobText {
-  font-size: 12.5px;
-  font-weight: 700;
-  fill: #6b5836;
-  letter-spacing: 0.02em;
-}
-
-.track.held .knobText {
-  fill: #fff;
-}
-
-.outlet {
-  fill: #b7b0a0;
-}
-
-@keyframes breathe {
-  0%, 100% { transform: translateX(0); }
-  50% { transform: translateX(6px); }
-}
-
-/* 一条建议，说人话 */
 .advice {
-  margin: 2.5rem 0 0;
+  margin: 1.5rem 0 0;
   padding: 1rem 1.3rem;
   border-left: 3px solid #b39a63;
   background: #fbf8f2;
@@ -110,7 +46,6 @@
   line-height: 1.7;
 }
 
-/* 四道门：图形 + 两个字 */
 .doors {
   margin: 3.5rem 0 0;
 }
