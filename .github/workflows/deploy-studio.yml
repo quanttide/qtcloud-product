@@ -107,6 +107,11 @@ jobs:
         run: |
           ossutil cp src/studio/build/web/assets/assets/data/ oss://${{ env.OSS_BUCKET }}/assets/assets/data/ -r -f --meta=Cache-Control:no-cache
 
+      # 工作台读的是服务端 /releases/current，桶里这份 release.json 就是它的数据源。
+      # 不在这一步同步，工作台会拿到上一次 provider 发布时的旧阶段数据。
+      - name: Sync release.json to provider data bucket
+        run: ossutil cp assets/data/release.json oss://qtcloud-product-data/release.json -f
+
       - name: Refresh CDN
         run: |
           pip install aliyun-python-sdk-cdn

@@ -21,6 +21,14 @@ curl -s -X POST localhost:8080/releases/signoffs \
 
 判据：`ENV=prod` 时不允许回落到 `DATA_DIR`，本地调试别设它。
 
+## 线上
+
+`https://qtclouduct-prod-bongtrosfa.cn-hangzhou.fcapp.run`（FC 3.0 HTTP 触发器直连，未接正式网关）。
+
+验证：`curl -s <地址>/health` 返回 200；`curl -s <地址>/releases/current` 返回当前发布状态。
+
+判据：工作台的 `PROVIDER_BASE_URL` 就是这个地址；换地址要同时改 `.github/workflows/deploy-studio.yml` 的 env 并重发工作台。
+
 ## 生产部署 `[AI]`
 
 推 `provider/*` tag 触发 `.github/workflows/deploy-provider.yml`：构建镜像（Docker Hub 与阿里云 ACR 双通道）→ Terraform apply → 把 `assets/data/` 同步进数据桶。
