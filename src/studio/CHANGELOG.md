@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.0-beta.7] - 2026-12-06
+
+### 修：deploy-studio 的重复 env 块
+
+上一版给流水线注入 `PROVIDER_BASE_URL` 时插了第二个 `env:` 键，YAML 重复键让 workflow 直接失效、`studio/*` tag 部署全部 0 秒失败。合并成一个 `env` 块，构建参数照常注入。
+
 ## [0.1.0-beta.6] - 2026-12-06
 
 ### Added

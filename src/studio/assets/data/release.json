@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T09:24:10.298Z",
+  "generatedAt": "2026-12-06T09:27:08.388Z",
   "product": "0.1.0-beta.7",
   "stationsUpdatedAt": "2026-12-05",
   "stations": [
@@ -40,7 +40,7 @@
     {
       "name": "工作台",
       "scope": "studio",
-      "ver": "0.1.0-beta.6",
+      "ver": "0.1.0-beta.7",
       "stage": 4,
       "note": "4 上线 · 有线上地址 studio.product.cloud.quanttide.com"
     },
