@@ -19,9 +19,6 @@ project:
         - file: dev-guide/README.md
         - file: dev-guide/positioning.md
         - file: dev-guide/ideas.md
-        - file: dev-guide/architecture.md
-        - file: dev-guide/design/README.md
-        - file: dev-guide/design/components/story_map_canvas.md
         - file: dev-guide/prd/README.md
         - file: dev-guide/prd/stories/stories/README.md
         - file: dev-guide/prd/stories/stories/user_story_mapping/README.md

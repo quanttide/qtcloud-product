@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+### 删除描述已不存在代码的设计文档
+
+工作台重写后，`docs/dev-guide/` 下的 `architecture.md`（UserActivity / UserTask / UserStory 与 ActivityLayerRow / TaskLayerRow / ReleaseRow 的类名映射）与 `design/`（StoryMapCanvas 组件设计）描述的是已删代码，还链向已删的 `requirement_screen.md`，一并删除并从 `dev-guide/README.md`、`docs/README.md`、`docs/myst.yml` 摘掉入口。工作台自身的界面与数据结构在 `src/studio/docs/`。
+
+产品定位口径（`docs/index.md`、`dev-guide/positioning.md`）与需求归档（`dev-guide/prd/`）未动。
+
 ## [0.1.0-beta.6] - 2026-12-06
 
 ### 工作台走到上线

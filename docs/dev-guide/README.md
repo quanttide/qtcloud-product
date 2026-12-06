@@ -1,6 +1,6 @@
 # 开发指南
 
-面向 QtCloud Studio 开发者的指南，覆盖定位与核心设计、架构设计、交互设计与产品需求。
+面向 QtCloud Studio 开发者的指南，覆盖定位与核心设计、想法记录与产品需求。工作台自身的界面与数据结构在 [`src/studio/docs/`](../../src/studio/docs/README.md)。
 
 ## 定位与核心设计
 
@@ -15,17 +15,6 @@
 ## 命令行
 
 CLI 的完整文档（含发布四动词的设计取舍）在 [`src/cli/docs/`](../../src/cli/docs/README.md)——那是 scope 文档，不在这里。
-
-## 架构设计
-
-领域模型（数据）与 UI 组件（视图）分离的命名规范。
-
-- [架构设计](architecture.md)：领域模型类名（UserActivity / UserTask / UserStory / StoryMap）与 UI 组件类名（ActivityLayerRow / TaskLayerRow / ReleaseRow / StoryCard / StoryMapCanvas）的命名映射、数据流向与组合逻辑。
-
-## 交互设计
-
-- [交互设计文档](design/README.md)：交互设计总览。
-- [用户故事地图组件设计](design/components/story_map_canvas.md)：StoryMapCanvas 的布局结构、视觉元素、拖拽交互、数据流设计与性能优化策略。
 
 ## 产品需求
 
