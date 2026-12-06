@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T04:28:33.671Z",
+  "generatedAt": "2026-12-06T04:30:49.801Z",
   "product": "0.1.0-beta.5",
   "stationsUpdatedAt": "2026-12-05",
   "stations": [
@@ -40,7 +40,7 @@
     {
       "name": "工作台",
       "scope": "studio",
-      "ver": "0.1.0-beta.3",
+      "ver": "0.1.0-beta.4",
       "stage": 3,
       "note": "3 验收 · Flutter 界面代码在，未发布"
     },
