@@ -21,8 +21,17 @@ const C_HEAD_Y = 134
 const C_ROW_TOP = 148
 const C_ROW_H = 46
 
-const ARIA =
-  '产品状态：整体版本 v0.1.0-beta.5；官网与小程序已上线，工作台与服务端到了验收，命令行还在实现阶段'
+// 无障碍描述由数据算出，不写死——阶段与版本变了这里自动跟着变
+const ARIA = (() => {
+  const top = Math.max(...parts.map((p) => p.stage))
+  const bottom = Math.min(...parts.map((p) => p.stage))
+  const names = (stage: number) => parts.filter((p) => p.stage === stage).map((p) => p.name).join('、')
+  const verdict =
+    top === bottom
+      ? `五个组件都在${STAGES[top - 1]}`
+      : `${names(top)}已${STAGES[top - 1]}，${names(bottom)}还在${STAGES[bottom - 1]}`
+  return `产品状态：整体版本 v${product}；${verdict}`
+})()
 
 export default function StatusBoard({ compact = false }: { compact?: boolean }) {
   return (

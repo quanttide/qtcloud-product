@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-06T04:30:49.801Z",
-  "product": "0.1.0-beta.5",
+  "generatedAt": "2026-12-06T04:47:50.757Z",
+  "product": "0.1.0-beta.6",
   "stationsUpdatedAt": "2026-12-05",
   "stations": [
     {
@@ -33,16 +33,16 @@
     {
       "name": "官网",
       "scope": "site",
-      "ver": "0.1.0-beta.5",
+      "ver": "0.1.0-beta.6",
       "stage": 4,
       "note": "4 上线 · 有线上地址 product.cloud.quanttide.com"
     },
     {
       "name": "工作台",
       "scope": "studio",
-      "ver": "0.1.0-beta.4",
-      "stage": 3,
-      "note": "3 验收 · Flutter 界面代码在，未发布"
+      "ver": "0.1.0-beta.5",
+      "stage": 4,
+      "note": "4 上线 · 有线上地址 studio.product.cloud.quanttide.com"
     },
     {
       "name": "服务端",
@@ -61,7 +61,7 @@
     {
       "name": "小程序",
       "scope": "lite",
-      "ver": "0.1.0-beta.7",
+      "ver": "0.1.0-beta.8",
       "stage": 4,
       "note": "4 上线 · 有线上地址 lite.product.cloud.quanttide.com"
     }
