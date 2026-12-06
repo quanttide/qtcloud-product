@@ -106,7 +106,7 @@ release plan                  变更计划（渠道 from → to、门禁、待�
 release apply                 照计划执行（人工守卫，非交互退出 4）
 ```
 
-## 数据流：用户故事 → Studio 渲染数据
+## 数据流：用户故事 → 产品档案
 
 ```
 docs/dev-guide/prd/stories/         （事实源：用户故事文档）
@@ -115,11 +115,13 @@ docs/dev-guide/prd/stories/         （事实源：用户故事文档）
 用户故事结构化数据（id/title/activity/task/phase/status）
         │  story export 生成
         ▼
-assets/data/products/qtcloud-product.json   （Studio 渲染数据）
+assets/data/products/qtcloud-product.json   （产品档案）
 assets/data/manifest.json                   （产品清单，同步更新）
-        │  Studio 加载
+        │  provider 只读服务（GET /manifest、GET /products/{name}）
         ▼
-StoryMapCanvas 渲染（活动分组 → 任务列 → 故事卡片）
+产品文档 JSON
+
+当前这份产品档案没有界面消费者：工作台已改为发布视图（站与组件阶段），不再渲染产品档案。
 ```
 
 `story export` 只重建故事地图结构，人工维护的 `title` / `tagline` /

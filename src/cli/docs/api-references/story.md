@@ -18,7 +18,7 @@ qtcloud-product story export [--product <id>]
         [--stdout]
 ```
 
-加工 Studio 渲染数据：
+加工产品档案（provider 的数据源）：
 
 - 更新 `assets/data/products/<id>.json`，只重建故事地图结构（activities / tasks / stories）；人工维护的 `title` / `tagline` / `designIdea` / `mvpLinePosition` 在未显式覆盖时保留
 - 同步 `assets/data/manifest.json` 产品清单
@@ -37,7 +37,7 @@ docs/stories/<产品id>/<活动>/     事实源
         │ story export
         ▼
 assets/data/products/<id>.json + manifest.json
-        │ Studio 加载
+        │ provider 只读服务
         ▼
-StoryMapCanvas 渲染
+GET /products/{name} 返回产品文档
 ```

@@ -25,7 +25,7 @@
                 "title": "作为日常工作平台",
                 "taskId": "daily-task-1",
                 "phase": "mvp",
-                "status": "review",
+                "status": "inProgress",
                 "description": "逐步替代 WorkBuddy、Zed 等，成为最高频入口"
               }
             ]
@@ -314,7 +314,7 @@
       "id": "devt-2",
       "title": "工作台配置面板",
       "storyId": "qtcloud-story-2",
-      "status": "review"
+      "status": "inProgress"
     },
     {
       "id": "devt-3",

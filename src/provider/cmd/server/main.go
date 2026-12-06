@@ -2,7 +2,7 @@
 //
 // 部署形态：阿里云函数计算 FC 3.0 custom-container（监听 8080）。
 // 职责（见 docs/index.md）：配置加载 → 存储后端 → 只读服务产品数据。
-// 数据契约以 Studio 渲染需求为基准（src/studio/lib/models），
+// 数据契约以 CLI 加工的产品档案为基准（assets/data/products/*.json），
 // 结构对齐 qtcloud-secret provider（cmd/server + internal/{config,model,storage,handler}）。
 package main
 

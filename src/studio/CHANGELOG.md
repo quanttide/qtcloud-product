@@ -7,9 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **重写为以发布为中心的工作台。** 三屏回答四问：发布（发出去没有、发得怎么样）、未到位（卡在谁那里）、下一步（下一版该不该发）。数据换成发布事实：站取自 `src/lite/src/data/release.json`，组件版本与阶段取自各 scope 版本文件，由 `src/scripts/gen-versions.mjs` 合成 `assets/data/release.json`。
+- 动作先占位：批准与打回按钮 `onPressed: null`，旁边写清服务端未受理前不算数。
+
 ### Removed
 
-- 需求屏（用户故事地图矩阵）下线：需求模块从产品空间导航移除，默认页改为规格页；它独占的画布（`widgets/story_map_canvas.dart`）、故事卡（`widgets/story_card.dart`）与列布局（`models/column_def.dart`）同批删除，设计与页面笔记随之结案。`Story` 模型保留——开发、验收、运营三页仍按故事分组。
+- 旧六页（产品云外壳、需求、规格、开发、验收、运营）与它们独占的模型、画布、夹具一并下线；产品空间的多产品切换器随之下线——除产品云自己外没有第二个产品的发布事实。
+- 产品档案（`manifest.json` + `products/*.json`）从 Studio 资产目录迁回仓根 `assets/data/`：它们本来就不是工作台的数据，CLI 写、provider 读、CI 同步都按仓根 `assets/data/` 走。
 
 ## [0.1.0-beta.3] - 2026-08-21
 

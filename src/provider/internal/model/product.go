@@ -1,6 +1,6 @@
-// Package model 定义产品云数据模型（与 Studio 渲染需求一一对齐）。
+// Package model 定义产品云数据模型（与 CLI 加工的产品档案一一对齐）。
 //
-// 数据契约（src/studio/lib/models/*.dart 为唯一事实源）：
+// 数据契约（`assets/data/products/*.json` 为事实源）：
 //   - Product        ← product.dart：id/name/title/tagline/designIdea/storyMap
 //   - StoryMap       ← story_map_models.dart：id/name/mvpLinePosition/activities
 //   - UserActivity   ← story_map_models.dart：id/title/order/color?/tasks
@@ -9,7 +9,7 @@
 //
 // 本包负责解析与校验 provider 存储的数据文件（与 CLI 加工的 assets/data/ 同构），
 // 服务端在响应前做整树校验：结构错乱的数据会在源头上被拒绝，
-// 而不是等到 Studio 渲染时才暴露（Studio 的 fromJson 对缺失字段较宽容）。
+// 而不是等到客户端解析时才暴露（客户端的反序列化对缺失字段较宽容）。
 package model
 
 import (
@@ -134,7 +134,7 @@ func (p *Product) Validate() error {
 	if p.ID == "" || len(p.ID) > MaxNameLength {
 		return fmt.Errorf("id 长度必须在 1-%d 之间", MaxNameLength)
 	}
-	// Studio 以 name 为 URL / 识别场景，id 与 name 保持一致（CLI 加工约定）
+	// name 是 URL / 识别场景的唯一命名，id 与 name 保持一致（CLI 加工约定）
 	if p.ID != p.Name {
 		return fmt.Errorf("id 必须与 name 一致（当前 id=%q name=%q）", p.ID, p.Name)
 	}
@@ -183,7 +183,7 @@ func (s *StoryMap) Validate() error {
 			if !idRe.MatchString(t.ID) {
 				return fmt.Errorf("task.id %q 格式非法", t.ID)
 			}
-			// 关系一致性：task.activityId 必须指向所属活动（Studio 渲染按活动分组）
+			// 关系一致性：task.activityId 必须指向所属活动（渲染按活动分组）
 			if t.ActivityID != a.ID {
 				return fmt.Errorf("task %q 的 activityId=%q 与所属活动 %q 不一致", t.ID, t.ActivityID, a.ID)
 			}

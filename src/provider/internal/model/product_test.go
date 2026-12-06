@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-// validProduct 与种子数据同构的最小合法产品文档（对齐 Studio Product.fromJson）。
+// validProduct 与种子数据同构的最小合法产品文档（字段对齐 assets/data/products/*.json）。
 const validProduct = `{
   "id": "qtcloud-demo",
   "name": "qtcloud-demo",

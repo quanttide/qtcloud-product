@@ -57,7 +57,7 @@
                 "title": "规则引擎 + AI 审查",
                 "taskId": "code-task-mode",
                 "phase": "mvp",
-                "status": "review",
+                "status": "inProgress",
                 "description": "--mode llm，默认模式"
               },
               {
@@ -292,7 +292,7 @@
       "id": "devt-2",
       "title": "评审结果面板",
       "storyId": "code-story-2",
-      "status": "review"
+      "status": "inProgress"
     },
     {
       "id": "devt-3",

@@ -81,7 +81,7 @@
                 "title": "用户故事地图画布",
                 "taskId": "task-review-requirement",
                 "phase": "mvp",
-                "status": "review",
+                "status": "inProgress",
                 "description": "用户要在一块画布上看到用户故事地图的三层结构（活动/任务/故事卡）"
               },
               {
@@ -358,7 +358,7 @@
       "id": "devt-2",
       "title": "产品清单接口与数据校验",
       "storyId": "story-catalog-register",
-      "status": "review"
+      "status": "inProgress"
     },
     {
       "id": "devt-3",

@@ -65,7 +65,7 @@
                 "title": "进行代码质量审查",
                 "taskId": "lifecycle-task-2",
                 "phase": "mvp",
-                "status": "review",
+                "status": "inProgress",
                 "description": "code audit --json"
               }
             ]
@@ -490,7 +490,7 @@
       "id": "devt-2",
       "title": "子模块同步任务",
       "storyId": "lifecycle-code-1",
-      "status": "review"
+      "status": "inProgress"
     },
     {
       "id": "devt-3",

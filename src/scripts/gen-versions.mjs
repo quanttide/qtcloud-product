@@ -1,10 +1,14 @@
 // 跨 scope 的版本事实：只在这里读仓内文件，site 与 lite 都吃这一份输出。
 // 阶段（stage）不按版本号推，是人的判断，依据写在 STAGE_NOTE 里。
+// 同一份事实另出一份给工作台（studio）：站取自 lite 的 release.json，
+// 组件取自下面的 parts——工作台不另立数据源。
 import fs from 'node:fs'
 import path from 'node:path'
 
 const SRC = path.resolve(import.meta.dirname, '..')
 const OUTS = [path.join(SRC, 'site/src/data/versions.json'), path.join(SRC, 'lite/src/data/versions.json')]
+const WORKBENCH_OUT = path.join(SRC, 'studio/assets/data/release.json')
+const RELEASE = path.join(SRC, 'lite/src/data/release.json')
 
 const STAGE_NOTE = {
   site: '4 上线 · 有线上地址 product.cloud.quanttide.com',
@@ -35,4 +39,24 @@ for (const out of OUTS) {
   fs.mkdirSync(path.dirname(out), { recursive: true })
   fs.writeFileSync(out, JSON.stringify(payload, null, 2) + '\n', 'utf8')
 }
-console.log(`versions.json → ${OUTS.length} 处：${parts.length} 个组件`)
+
+// 工作台要的是「站走到哪 + 组件到位没有」，两份事实合成一份供渲染。
+const release = JSON.parse(read(RELEASE))
+const workbench = {
+  generatedAt: payload.generatedAt,
+  product,
+  stationsUpdatedAt: release.updatedAt,
+  stations: release.stations,
+  stationsNote: release.note ?? '',
+  components: parts.map((p) => ({
+    name: p.name,
+    scope: p.scope,
+    ver: p.ver,
+    stage: p.stage,
+    note: STAGE_NOTE[p.scope] ?? '',
+  })),
+}
+fs.mkdirSync(path.dirname(WORKBENCH_OUT), { recursive: true })
+fs.writeFileSync(WORKBENCH_OUT, JSON.stringify(workbench, null, 2) + '\n', 'utf8')
+
+console.log(`versions.json → ${OUTS.length} 处：${parts.length} 个组件；release.json → 工作台`)

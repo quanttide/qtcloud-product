@@ -25,7 +25,7 @@
                 "title": "每日问答持续记录状态",
                 "taskId": "record-task-1",
                 "phase": "mvp",
-                "status": "review",
+                "status": "inProgress",
                 "description": "替代问题多、难以坚持的量表"
               },
               {
@@ -236,7 +236,7 @@
       "id": "devt-2",
       "title": "情绪日记存储",
       "storyId": "health-story-2",
-      "status": "review"
+      "status": "inProgress"
     },
     {
       "id": "devt-3",

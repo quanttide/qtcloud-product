@@ -27,7 +27,7 @@ func findSeedDir(t *testing.T) string {
 }
 
 // TestRealSeedData 集成校验：provider 模型必须能解析仓库根的真实种子数据
-// （CLI 加工 → assets/data/，Studio 渲染 ← 本模型校验，三方契约一致）。
+// （CLI 加工 → assets/data/，本模型校验，provider 只读服务）。
 func TestRealSeedData(t *testing.T) {
 	seedDir := findSeedDir(t)
 	if seedDir == "" {
