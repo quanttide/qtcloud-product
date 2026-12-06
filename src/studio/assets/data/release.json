@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-06T04:47:50.757Z",
-  "product": "0.1.0-beta.6",
+  "generatedAt": "2026-12-06T09:24:10.298Z",
+  "product": "0.1.0-beta.7",
   "stationsUpdatedAt": "2026-12-05",
   "stations": [
     {
@@ -33,14 +33,14 @@
     {
       "name": "官网",
       "scope": "site",
-      "ver": "0.1.0-beta.6",
+      "ver": "0.1.0-beta.7",
       "stage": 4,
       "note": "4 上线 · 有线上地址 product.cloud.quanttide.com"
     },
     {
       "name": "工作台",
       "scope": "studio",
-      "ver": "0.1.0-beta.5",
+      "ver": "0.1.0-beta.6",
       "stage": 4,
       "note": "4 上线 · 有线上地址 studio.product.cloud.quanttide.com"
     },
@@ -48,8 +48,8 @@
       "name": "服务端",
       "scope": "provider",
       "ver": "0.1.0",
-      "stage": 3,
-      "note": "3 验收 · Go handler 与测试在，未部署"
+      "stage": 4,
+      "note": "4 上线 · 有线上地址 qtclouduct-prod-bongtrosfa.cn-hangzhou.fcapp.run"
     },
     {
       "name": "命令行",
@@ -61,7 +61,7 @@
     {
       "name": "小程序",
       "scope": "lite",
-      "ver": "0.1.0-beta.8",
+      "ver": "0.1.0-beta.9",
       "stage": 4,
       "note": "4 上线 · 有线上地址 lite.product.cloud.quanttide.com"
     }

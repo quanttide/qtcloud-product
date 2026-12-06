@@ -1,6 +1,15 @@
 # Changelog
 
-## [Unreleased]
+## [0.1.0-beta.7] - 2026-12-06
+
+### 服务端上线，工作台真能批
+
+服务端（`src/provider`）发布 `provider/v0.1.0` 并部署到阿里云函数计算，工作台从「只能看」变成「能签核」：
+
+- 服务端新增 `GET /releases/current` 与 `GET`/`POST /releases/signoffs`：受理批准与打回，写成 `signoffs/<id>.json` 签核记录——哪一版、谁批的、什么时候、依据是什么；一版只留一条裁决，打回必须写依据
+- 工作台先读服务端、不可达退回快照；批准与打回按钮接上，侧栏标明数据来源
+- `gen-versions.mjs` 多出一份 `assets/data/release.json` 作为服务端数据源，随 CI 同步进桶
+- 官网与小程序跟着把服务端记到第 4 阶段
 
 ### 删除描述已不存在代码的设计文档
 

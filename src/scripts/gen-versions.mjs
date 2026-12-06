@@ -15,7 +15,7 @@ const RELEASE = path.join(SRC, 'lite/src/data/release.json')
 const STAGE_NOTE = {
   site: '4 上线 · 有线上地址 product.cloud.quanttide.com',
   studio: '4 上线 · 有线上地址 studio.product.cloud.quanttide.com',
-  provider: '3 验收 · Go handler 与测试在，未部署',
+  provider: '4 上线 · 有线上地址 qtclouduct-prod-bongtrosfa.cn-hangzhou.fcapp.run',
   cli: '2 实现 · release 四动词调用即返回「尚未实现」',
   lite: '4 上线 · 有线上地址 lite.product.cloud.quanttide.com',
 }
@@ -30,7 +30,7 @@ const grab = (file, re) => {
 const parts = [
   { name: '官网', scope: 'site', ver: grab(path.join(SRC, 'site/package.json'), /"version":\s*"([^"]+)"/), stage: 4 },
   { name: '工作台', scope: 'studio', ver: grab(path.join(SRC, 'studio/pubspec.yaml'), /^version:\s*(\S+)/m), stage: 4 },
-  { name: '服务端', scope: 'provider', ver: grab(path.join(SRC, 'provider/CHANGELOG.md'), /##\s*\[?([0-9]+\.[0-9]+\.[0-9]+)/), stage: 3 },
+  { name: '服务端', scope: 'provider', ver: grab(path.join(SRC, 'provider/CHANGELOG.md'), /##\s*\[?([0-9]+\.[0-9]+\.[0-9]+)/), stage: 4 },
   { name: '命令行', scope: 'cli', ver: grab(path.join(SRC, 'cli/Cargo.toml'), /^version\s*=\s*"([^"]+)"/m), stage: 2 },
   { name: '小程序', scope: 'lite', ver: grab(path.join(SRC, 'lite/package.json'), /"version":\s*"([^"]+)"/), stage: 4 },
 ]

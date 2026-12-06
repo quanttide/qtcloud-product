@@ -5,6 +5,11 @@
 #   studio/* tag → Actions（flutter build web + ossutil cp）→ OSS 桶（静态网站模式）
 #   → 阿里云 CDN（studio.product.cloud.quanttide.com，单域名证书）→ 用户浏览器
 #
+# 服务端地址（FC HTTP 触发器直连）：工作台读 /releases/current、提交签核动作都走它。
+# 不给这个参数，工作台只能显示打包快照、批准与打回按钮是灰的。
+env:
+  PROVIDER_BASE_URL: https://qtclouduct-prod-bongtrosfa.cn-hangzhou.fcapp.run
+
 # 所需 GitHub secrets（org 级）：
 #   - ALIYUN_ACCESS_KEY_ID / ALIYUN_ACCESS_KEY_SECRET：RAM 用户 AccessKey（OSS 上传 + CDN 刷新）
 #
@@ -49,7 +54,8 @@ jobs:
         working-directory: src/studio
         run: |
           flutter pub get
-          flutter build web --release
+          flutter build web --release \
+            --dart-define=PROVIDER_BASE_URL=${{ env.PROVIDER_BASE_URL }}
 
       # 禁用 Service Worker（内部工具部署）：SW 的 cacheFirst 策略会让浏览器长期
       # 缓存固定路径的种子数据 JSON（assets/data/...），发布后用户硬刷新也拿不到新数据。

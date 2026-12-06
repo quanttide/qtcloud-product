@@ -22,14 +22,14 @@ describe('官网首屏', () => {
 
   it('状态：整体版本与五个组件各自的进度', () => {
     const { container } = render(<App />)
-    expect(screen.getByRole('img', { name: /产品状态：整体版本 v0.1.0-beta.6/ })).toBeInTheDocument()
-    expect(screen.getByText('v0.1.0-beta.6')).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: /产品状态：整体版本 v0.1.0-beta.7/ })).toBeInTheDocument()
+    expect(screen.getByText('v0.1.0-beta.7')).toBeInTheDocument()
     for (const t of ['官网', '工作台', '服务端', '命令行', '小程序']) {
       expect(screen.getAllByText(t).length).toBeGreaterThan(0)
     }
     expect(container.querySelectorAll('.row')).toHaveLength(5)
-    // 已达的段：4+3+3+2+4 = 16
-    expect(container.querySelectorAll('.seg.on')).toHaveLength(17)
+    // 已达的段：4+4+4+2+4 = 18（服务端已上线，命令行还在实现）
+    expect(container.querySelectorAll('.seg.on')).toHaveLength(18)
   })
 
   it('发布：四站与未定两端', () => {
