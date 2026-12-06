@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- 工作台接服务端：先请求 `GET /releases/current`，不可达退回打包快照；侧栏标明当前来源是「服务端」还是「只读快照」
+- 批准与打回真能提交：`POST /releases/signoffs` 写签核记录，整屏变成「这一版已批准 / 已打回」并带署名、时间、依据；已裁决后按钮变灰（一版只留一条记录）
+- 服务端地址由构建参数 `--dart-define=PROVIDER_BASE_URL=...` 给出；没给时按钮灰着，结论行写「未接服务端 · 只能看不能批」
+
+### 依赖
+
+- 新增 `http`
+
 ## [0.1.0-beta.5] - 2026-12-06
 
 ### 阶段数据刷新

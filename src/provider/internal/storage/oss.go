@@ -1,6 +1,7 @@
 package storage
 
 import (
+	"bytes"
 	"context"
 	"fmt"
 	"io"
@@ -76,6 +77,21 @@ func (s *OSSStore) Get(ctx context.Context, key string) ([]byte, error) {
 	}
 	defer body.Close()
 	return io.ReadAll(body)
+}
+
+// Put 写入对象（仅签核记录使用）。
+func (s *OSSStore) Put(ctx context.Context, key string, data []byte) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	k, err := keyOf(key)
+	if err != nil {
+		return err
+	}
+	if err := s.bucket.PutObject(k, bytes.NewReader(data)); err != nil {
+		return fmt.Errorf("写入对象失败: %w", err)
+	}
+	return nil
 }
 
 func (s *OSSStore) List(ctx context.Context, prefix string) ([]ObjectMeta, error) {

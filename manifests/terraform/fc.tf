@@ -1,8 +1,10 @@
 # =============================================================================
 # 应用服务（对齐 src/provider/docs/index.md）
 #
-# FC 3.0 custom-container：只读服务产品数据（manifest + 产品文档）。
-# 客户端不直连 OSS：应用服务持有最小权限 RAM 角色（STS），仅 Get/List。
+# FC 3.0 custom-container：只读服务产品数据（manifest + 产品文档 + 发布状态），
+# 并受理工作台提交的签核动作、写入 signoffs/。
+# 客户端不直连 OSS：应用服务持有最小权限 RAM 角色（STS），产品数据 Get/List，
+# 写入只放 signoffs/ 一个前缀。
 #
 # 与 qtcloud-secret provider 的差异（本应用数据为公开演示数据，见 provider docs）：
 #   - 无 JWT 验签 / MASTER_KEY：数据只读公开，无密钥类环境变量
@@ -29,7 +31,7 @@ EOF
   description                 = "Function Compute 默认角色（qtcloud-product）"
 }
 
-# 最小权限策略：仅允许只读本应用数据桶（provider 无写入职责）
+# 最小权限策略：产品数据只读；写入只允许 signoffs/ 前缀（签核记录）
 resource "alicloud_ram_policy" "oss_products" {
   policy_name     = "${local.app_name_prefix}-oss-products"
   description     = "qtcloud-product 产品数据桶最小只读权限"
@@ -45,6 +47,15 @@ resource "alicloud_ram_policy" "oss_products" {
       "Resource": [
         "acs:oss:*:*:${local.data_bucket}",
         "acs:oss:*:*:${local.data_bucket}/*"
+      ]
+    },
+    {
+      "Action": [
+        "oss:PutObject"
+      ],
+      "Effect": "Allow",
+      "Resource": [
+        "acs:oss:*:*:${local.data_bucket}/signoffs/*"
       ]
     }
   ],
@@ -63,7 +74,7 @@ resource "alicloud_ram_role_policy_attachment" "fc_oss" {
 # （当前阶段无 RDS，不挂 VPC；internet_access 必须显式开启）
 resource "alicloud_fcv3_function" "this" {
   function_name     = local.app_name_prefix
-  description       = "qtcloud-product 产品云 API（只读服务种子数据）"
+  description       = "qtcloud-product 产品云 API（只读服务种子数据 + 受理签核动作）"
   runtime           = "custom-container"
   handler           = "index.handler" # custom-container 必填占位，实际由容器监听端口决定
   cpu               = 0.5
@@ -80,7 +91,7 @@ resource "alicloud_fcv3_function" "this" {
   }
 
   # 运行时约定（见 src/provider/docs/index.md）：
-  #   OSS_BUCKET / OSS_ENDPOINT：产品数据桶访问（provider 只读）
+  #   OSS_BUCKET / OSS_ENDPOINT：数据桶访问（产品数据只读，签核记录写入 signoffs/）
   #   CORS_ALLOWED_ORIGINS：浏览器跨源白名单（Studio Web 站点）
   #   ENV：环境标识（prod 时拒绝 DATA_DIR 本地存储回落）
   environment_variables = {
@@ -104,6 +115,7 @@ resource "alicloud_fcv3_trigger" "http" {
   qualifier     = "LATEST"
   trigger_config = jsonencode({
     authType = "anonymous"
-    methods  = ["GET", "HEAD", "OPTIONS"] # 只读 API + CORS 预检
+    # GET 读产品数据与发布状态；POST 提交签核动作；OPTIONS 是浏览器 CORS 预检
+    methods  = ["GET", "HEAD", "POST", "OPTIONS"]
   })
 }

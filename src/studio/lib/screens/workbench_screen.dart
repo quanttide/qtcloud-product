@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../data/release_loader.dart';
 import '../models/release_models.dart';
 import 'gaps_screen.dart';
 import 'plan_screen.dart';
@@ -20,7 +21,8 @@ enum WorkbenchModule {
 /// 工作台主界面：顶部产品级版本 + 侧边三屏导航 + 内容区。
 ///
 /// 工作台是人的唯一操作面（审计划、批准、打回、补发、回退），
-/// 但它不持有事实：读写都走服务端，现在接的是仓内事实的快照。
+/// 它不持有事实：读走服务端 `GET /releases/current`（不可达时退回打包快照），
+/// 动作走 `POST /releases/signoffs`。
 class WorkbenchScreen extends StatefulWidget {
   final ReleaseOverview overview;
 
@@ -134,11 +136,12 @@ class _Nav extends StatelessWidget {
             onTap: () => onSelect(WorkbenchModule.plan),
           ),
           const Spacer(),
-          const Padding(
-            padding: EdgeInsets.all(16),
+          Padding(
+            padding: const EdgeInsets.all(16),
             child: Text(
-              '只读快照 · 动作待接通',
-              style: TextStyle(color: Colors.white24, fontSize: 10),
+              key: const Key('source-note'),
+              providerConfigured ? '服务端 · 可签核' : '只读快照 · 未接服务端',
+              style: const TextStyle(color: Colors.white38, fontSize: 10),
             ),
           ),
         ],

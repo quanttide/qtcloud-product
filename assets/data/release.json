@@ -1,0 +1,69 @@
+{
+  "generatedAt": "2026-12-06T08:58:58.208Z",
+  "product": "0.1.0-beta.6",
+  "stationsUpdatedAt": "2026-12-05",
+  "stations": [
+    {
+      "no": "0",
+      "name": "GitHub Release",
+      "state": "done",
+      "at": "12-05"
+    },
+    {
+      "no": "1",
+      "name": "官网",
+      "state": "done",
+      "at": "12-05"
+    },
+    {
+      "no": "2.1",
+      "name": "FlatPark",
+      "state": "pending",
+      "at": null
+    },
+    {
+      "no": "2.2",
+      "name": "Snap",
+      "state": "pending",
+      "at": null
+    }
+  ],
+  "stationsNote": "Linux 两站尚未发；产品云自己还没上应用商店",
+  "components": [
+    {
+      "name": "官网",
+      "scope": "site",
+      "ver": "0.1.0-beta.6",
+      "stage": 4,
+      "note": "4 上线 · 有线上地址 product.cloud.quanttide.com"
+    },
+    {
+      "name": "工作台",
+      "scope": "studio",
+      "ver": "0.1.0-beta.5",
+      "stage": 4,
+      "note": "4 上线 · 有线上地址 studio.product.cloud.quanttide.com"
+    },
+    {
+      "name": "服务端",
+      "scope": "provider",
+      "ver": "0.1.0",
+      "stage": 3,
+      "note": "3 验收 · Go handler 与测试在，未部署"
+    },
+    {
+      "name": "命令行",
+      "scope": "cli",
+      "ver": "0.1.0",
+      "stage": 2,
+      "note": "2 实现 · release 四动词调用即返回「尚未实现」"
+    },
+    {
+      "name": "小程序",
+      "scope": "lite",
+      "ver": "0.1.0-beta.8",
+      "stage": 4,
+      "note": "4 上线 · 有线上地址 lite.product.cloud.quanttide.com"
+    }
+  ]
+}

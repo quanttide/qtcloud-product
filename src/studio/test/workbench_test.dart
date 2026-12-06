@@ -2,9 +2,12 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 
 import 'package:studio/main.dart';
 import 'package:studio/models/release_models.dart';
+import 'package:studio/screens/plan_screen.dart';
 
 /// 组件测试使用内置夹具，不依赖 `assets/data/release.json`。
 /// 站或组件增删时本测试不受影响。
@@ -89,7 +92,7 @@ void main() {
     expect(find.byKey(const Key('gap-component-site')), findsNothing);
   });
 
-  testWidgets('下一步屏：判据写清楚，动作按钮存在但不可点', (tester) async {
+  testWidgets('下一步屏：没配服务端地址时按钮不可点，并说明原因', (tester) async {
     tester.view.physicalSize = const Size(1280, 860);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -99,21 +102,126 @@ void main() {
     await tester.tap(find.byKey(const Key('nav-plan')));
     await tester.pumpAndSettle();
 
-    expect(find.text('计划与动作等接口接通'), findsOneWidget);
+    expect(find.text('未接服务端 · 只能看不能批'), findsOneWidget);
     expect(find.text('计划文件是审批对象'), findsOneWidget);
     expect(find.textContaining('skip 必须带理由'), findsOneWidget);
     expect(find.textContaining('release plan -out'), findsWidgets);
 
-    // 动作占位：按钮在、onPressed 为 null（服务端未受理就不给点）
+    // 没配服务端地址：按钮在、不可点
     final approve = tester.widget<FilledButton>(
         find.byKey(const Key('action-approve')));
     final reject = tester.widget<OutlinedButton>(
         find.byKey(const Key('action-reject')));
     expect(approve.onPressed, isNull);
     expect(reject.onPressed, isNull);
-    expect(find.textContaining('只落在界面上的批准不算数'), findsOneWidget);
+    expect(find.textContaining('按钮不可点'), findsOneWidget);
+    expect(find.text('只读快照 · 未接服务端'), findsOneWidget);
+  });
+
+  testWidgets('下一步屏：配了服务端可批准，提交后显示已批准与署名', (tester) async {
+    tester.view.physicalSize = const Size(1280, 860);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    final client = MockClient((request) async {
+      if (request.method == 'GET' && request.url.path == '/releases/signoffs') {
+        return http.Response('[]', 200, headers: _json);
+      }
+      if (request.method == 'POST' && request.url.path == '/releases/signoffs') {
+        final body = jsonDecode(request.body) as Map<String, dynamic>;
+        return http.Response(
+          jsonEncode({
+            'id': '20261206T090000Z-${body['version']}-${body['action']}',
+            'version': body['version'],
+            'action': body['action'],
+            'actor': body['actor'],
+            'at': '2026-12-06T09:00:00.000Z',
+            'basis': body['basis'],
+          }),
+          201,
+          headers: _json,
+        );
+      }
+      return http.Response('not found', 404);
+    });
+
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: PlanScreen(
+          overview: overview,
+          baseUrl: 'https://provider.test',
+          client: client,
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('这一版待裁决'), findsOneWidget);
+    final approve = tester.widget<FilledButton>(
+        find.byKey(const Key('action-approve')));
+    expect(approve.onPressed, isNotNull);
+
+    await tester.tap(find.byKey(const Key('action-approve')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('signoff-actor')), '郭');
+    await tester.enterText(find.byKey(const Key('signoff-basis')), '三站 200');
+    await tester.tap(find.byKey(const Key('signoff-confirm')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('这一版已批准'), findsOneWidget);
+    expect(find.textContaining('郭 · 2026-12-06T09:00:00.000Z'), findsOneWidget);
+    // 裁决后按钮不再可点：一版只留一条记录
+    expect(
+      tester
+          .widget<FilledButton>(find.byKey(const Key('action-approve')))
+          .onPressed,
+      isNull,
+    );
+  });
+
+  testWidgets('下一步屏：该版本已有裁决时按钮不可点并显示已有裁决', (tester) async {
+    tester.view.physicalSize = const Size(1280, 860);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    final client = MockClient((request) async => http.Response(
+          jsonEncode([
+            {
+              'id': '20261206T090000Z-0.1.0-beta.5-reject',
+              'version': '0.1.0-beta.5',
+              'action': 'reject',
+              'actor': '郭',
+              'at': '2026-12-06T09:00:00.000Z',
+              'basis': '两站未发，不该算这一版',
+            }
+          ]),
+          200,
+          headers: _json,
+        ));
+
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: PlanScreen(
+          overview: overview,
+          baseUrl: 'https://provider.test',
+          client: client,
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('这一版已打回'), findsOneWidget);
+    expect(find.textContaining('两站未发，不该算这一版'), findsOneWidget);
+    expect(
+      tester
+          .widget<OutlinedButton>(find.byKey(const Key('action-reject')))
+          .onPressed,
+      isNull,
+    );
   });
 }
+
+const Map<String, String> _json = {'content-type': 'application/json; charset=utf-8'};
 
 /// 夹具：与 `gen-versions.mjs` 输出的 `assets/data/release.json` 同构。
 const String _fixtureJson = '''

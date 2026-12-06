@@ -13,8 +13,17 @@ flutter build web       # 构建
 
 ## 数据
 
-`assets/data/release.json` 由 `src/scripts/gen-versions.mjs` 生成，勿手改：
-站取自 `src/lite/src/data/release.json`，组件版本与阶段取自各 scope 的版本文件。
+先读服务端 `GET /releases/current`，不可达才退回 `assets/data/release.json` 快照。
+快照由 `src/scripts/gen-versions.mjs` 生成，勿手改：站取自 `src/lite/src/data/release.json`，
+组件版本与阶段取自各 scope 的版本文件。
+
+服务端地址用构建参数给，不给就是纯只读快照（批准/打回按钮不可点）：
+
+```bash
+flutter build web --dart-define=PROVIDER_BASE_URL=https://<provider 域名>
+```
+
+批准与打回提交到 `POST /releases/signoffs`，服务端写签核记录，一版只留一条裁决。
 
 ## 文档
 

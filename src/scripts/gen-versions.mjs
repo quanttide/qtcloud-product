@@ -1,13 +1,15 @@
 // 跨 scope 的版本事实：只在这里读仓内文件，site 与 lite 都吃这一份输出。
 // 阶段（stage）不按版本号推，是人的判断，依据写在 STAGE_NOTE 里。
-// 同一份事实另出一份给工作台（studio）：站取自 lite 的 release.json，
-// 组件取自下面的 parts——工作台不另立数据源。
+// 同一份事实另出两份：给工作台（studio）打包用，给服务端（provider）当数据源用。
+// 站取自 lite 的 release.json，组件取自下面的 parts——谁都不另立数据源。
 import fs from 'node:fs'
 import path from 'node:path'
 
 const SRC = path.resolve(import.meta.dirname, '..')
 const OUTS = [path.join(SRC, 'site/src/data/versions.json'), path.join(SRC, 'lite/src/data/versions.json')]
 const WORKBENCH_OUT = path.join(SRC, 'studio/assets/data/release.json')
+// 服务端服务的发布状态：CI 把 assets/data/ 整个同步进桶，/releases/current 读的就是这份。
+const PROVIDER_OUT = path.join(SRC, '..', 'assets/data/release.json')
 const RELEASE = path.join(SRC, 'lite/src/data/release.json')
 
 const STAGE_NOTE = {
@@ -56,7 +58,9 @@ const workbench = {
     note: STAGE_NOTE[p.scope] ?? '',
   })),
 }
-fs.mkdirSync(path.dirname(WORKBENCH_OUT), { recursive: true })
-fs.writeFileSync(WORKBENCH_OUT, JSON.stringify(workbench, null, 2) + '\n', 'utf8')
+for (const out of [WORKBENCH_OUT, PROVIDER_OUT]) {
+  fs.mkdirSync(path.dirname(out), { recursive: true })
+  fs.writeFileSync(out, JSON.stringify(workbench, null, 2) + '\n', 'utf8')
+}
 
-console.log(`versions.json → ${OUTS.length} 处：${parts.length} 个组件；release.json → 工作台`)
+console.log(`versions.json → ${OUTS.length} 处：${parts.length} 个组件；release.json → 工作台 + 服务端`)

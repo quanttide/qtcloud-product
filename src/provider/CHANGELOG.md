@@ -10,7 +10,16 @@
 
 ## [Unreleased]
 
-（待发布内容将在此累积）
+### Added
+
+- `GET /releases/current`：当前发布状态（对齐 `assets/data/release.json`，由 `gen-versions.mjs` 生成、CI 同步进桶）
+- `GET /releases/signoffs` / `POST /releases/signoffs`：受理工作台的批准与打回，写成 `signoffs/<id>.json` 签核记录（哪一版、谁批的、什么时候、依据是什么）；同一版本只留一条裁决，重复提交返回 409 并带回已有记录；打回必须写依据
+- Store 接口加 `Put`（本地与 OSS 两实现）；服务端写入只用于签核记录
+- CORS 预检放行 `POST`
+
+### Changed
+
+- IaC：FC HTTP 触发器 `methods` 加 `POST`（原来只有 GET/HEAD/OPTIONS，签核会被网关挡掉）；RAM 策略加 `oss:PutObject` 仅限 `signoffs/*`
 
 ---
 

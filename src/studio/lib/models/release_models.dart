@@ -95,12 +95,16 @@ class ReleaseOverview {
 
   final List<Component> components;
 
+  /// 数据来自服务端（true）还是打包快照（false）。
+  final bool fromProvider;
+
   const ReleaseOverview({
     required this.product,
     required this.stationsUpdatedAt,
     required this.stations,
     required this.stationsNote,
     required this.components,
+    this.fromProvider = false,
   });
 
   int get doneCount => stations.where((s) => s.done).length;
@@ -119,7 +123,12 @@ class ReleaseOverview {
   String get pendingStationNames =>
       [for (final station in pendingStations) station.name].join('、');
 
-  factory ReleaseOverview.fromJson(Map<String, dynamic> json) => ReleaseOverview(
+  factory ReleaseOverview.fromJson(
+    Map<String, dynamic> json, {
+    bool fromProvider = false,
+  }) =>
+      ReleaseOverview(
+        fromProvider: fromProvider,
         product: json['product'] as String,
         stationsUpdatedAt: json['stationsUpdatedAt'] as String,
         stations: [
@@ -132,4 +141,84 @@ class ReleaseOverview {
             Component.fromJson(raw as Map<String, dynamic>),
         ],
       );
+}
+
+/// 一次签核：哪一版、谁批的、什么时候、依据是什么。
+///
+/// 记录由服务端写入（`at` 与 `id` 由服务端生成），工作台只读与提交。
+class Signoff {
+  final String id;
+
+  /// 被裁决的版本号，如 `0.1.0-beta.6`
+  final String version;
+
+  /// `approve` 批准 / `reject` 打回
+  final String action;
+
+  /// 署名（当前无身份校验，自报）
+  final String actor;
+
+  /// 服务端写入时间（RFC3339，带毫秒）
+  final String at;
+
+  /// 依据；打回必填
+  final String basis;
+
+  const Signoff({
+    required this.id,
+    required this.version,
+    required this.action,
+    required this.actor,
+    required this.at,
+    required this.basis,
+  });
+
+  bool get approved => action == 'approve';
+
+  String get actionWord => approved ? '已批准' : '已打回';
+
+  factory Signoff.fromJson(Map<String, dynamic> json) => Signoff(
+        id: '${json['id']}',
+        version: '${json['version']}',
+        action: '${json['action']}',
+        actor: '${json['actor']}',
+        at: '${json['at']}',
+        basis: json['basis'] as String? ?? '',
+      );
+}
+
+/// 提交签核的结果。
+class SignoffSubmitResult {
+  /// 写入成功的那条记录；冲突时是已有记录（可能为 null）
+  final Signoff? signoff;
+
+  /// 冲突：该版本已有裁决
+  final bool conflict;
+
+  /// 服务端不可达
+  final bool unreachableFailure;
+
+  /// 拒收原因（校验不过或网络错误）
+  final String? error;
+
+  const SignoffSubmitResult._({
+    this.signoff,
+    this.conflict = false,
+    this.unreachableFailure = false,
+    this.error,
+  });
+
+  factory SignoffSubmitResult.created(Signoff signoff) =>
+      SignoffSubmitResult._(signoff: signoff);
+
+  factory SignoffSubmitResult.conflict(Signoff? existing) =>
+      SignoffSubmitResult._(signoff: existing, conflict: true);
+
+  factory SignoffSubmitResult.rejected(String message) =>
+      SignoffSubmitResult._(error: message);
+
+  factory SignoffSubmitResult.unreachable(String message) =>
+      SignoffSubmitResult._(error: '服务端不可达：$message', unreachableFailure: true);
+
+  bool get ok => error == null && !conflict;
 }

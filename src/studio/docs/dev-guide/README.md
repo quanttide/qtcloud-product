@@ -5,7 +5,7 @@
 ```
 src/studio/
 ├── lib/
-│   ├── main.dart                       # 入口：加载 release.json 后渲染
+│   ├── main.dart                       # 入口：加载发布现状后渲染
 │   ├── data/release_loader.dart        # 数据入口（本地资产 → 服务端的替换点）
 │   ├── models/release_models.dart      # Station / Component / ReleaseOverview
 │   ├── screens/workbench_screen.dart   # 外壳：顶部产品级版本 + 三屏导航
@@ -13,7 +13,7 @@ src/studio/
 │   ├── screens/gaps_screen.dart        # 屏 2 未到位
 │   ├── screens/plan_screen.dart        # 屏 3 下一步
 │   └── widgets/conclusion_bar.dart     # 结论行与分区标题
-├── assets/data/release.json            # 渲染数据（生成器加工，勿手改）
+├── assets/data/release.json            # 离线快照（生成器加工，勿手改）
 └── test/workbench_test.dart            # 组件测试（内置夹具）
 ```
 
@@ -38,6 +38,10 @@ src/studio/
 ## 数据从哪来
 
 `assets/data/release.json` 由 `src/scripts/gen-versions.mjs` 生成，别手改——改了下次构建就被覆盖。要改站的状态，改 `src/lite/src/data/release.json`；要改组件阶段，改生成器的 `STAGE_NOTE` 与各 scope 的版本文件。
+
+**数据不是只从这份快照来。** 工作台先请求服务端 `GET /releases/current`（地址由构建参数 `--dart-define=PROVIDER_BASE_URL=...` 给出），服务端不可达才退回这份快照；侧栏会标明当前是「服务端」还是「只读快照」。
+
+**批准与打回只有服务端能受理。** 提交到 `POST /releases/signoffs`，服务端写一条签核记录（哪一版、谁批的、什么时候、依据是什么），同一版本只留一条裁决。没配 `PROVIDER_BASE_URL` 的构建里，这两个按钮是灰的——只落在界面上的批准不算数。
 
 ## 约束
 

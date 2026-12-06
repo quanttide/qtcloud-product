@@ -6,7 +6,7 @@ import 'screens/workbench_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // 数据由 src/scripts/gen-versions.mjs 从仓内事实加工，工作台只渲染
+  // 读服务端 /releases/current；不可达时退回 assets/data/release.json 快照
   final overview = await loadReleaseOverview();
   runApp(WorkbenchApp(overview: overview));
 }

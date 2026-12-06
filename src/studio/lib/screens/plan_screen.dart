@@ -1,27 +1,157 @@
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 
+import '../data/release_loader.dart';
 import '../models/release_models.dart';
 import '../widgets/conclusion_bar.dart';
 
 /// 下一步屏：下一版该不该发。
 ///
 /// 判断要用的是**计划**——渠道从哪到哪、门禁逐项结论、要人点头的项，
-/// 由 `qtcloud-product release plan -out` 算出来；批准与打回要服务端受理并写签核记录。
-/// 两条链路都还没接通，这一屏先把要做的动作与判据摆清楚，按钮占位不可点。
-class PlanScreen extends StatelessWidget {
+/// 由 `qtcloud-product release plan -out` 算出来（这一链路还没接通）。
+///
+/// 已经能做的：批准与打回。动作提交给服务端 `POST /releases/signoffs`，
+/// 服务端写一条签核记录（哪一版、谁批的、什么时候、依据是什么），
+/// 同一版本只留一条裁决。没有配置服务端地址时按钮不可点——
+/// 只落在界面上的批准不算数。
+class PlanScreen extends StatefulWidget {
   final ReleaseOverview overview;
 
-  const PlanScreen({super.key, required this.overview});
+  /// 服务端地址（测试注入用；默认取编译期注入的 PROVIDER_BASE_URL）
+  final String baseUrl;
+
+  final http.Client? client;
+
+  const PlanScreen({
+    super.key,
+    required this.overview,
+    this.baseUrl = providerBaseUrl,
+    this.client,
+  });
+
+  @override
+  State<PlanScreen> createState() => _PlanScreenState();
+}
+
+class _PlanScreenState extends State<PlanScreen> {
+  /// 这一版的裁决记录；null 表示还没裁决
+  Signoff? _signoff;
+
+  bool _loading = false;
+  String? _error;
+
+  bool get _configured => widget.baseUrl.isNotEmpty;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_configured) _refresh();
+  }
+
+  Future<void> _refresh() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final signoffs =
+          await loadSignoffs(baseUrl: widget.baseUrl, client: widget.client);
+      final mine = signoffs.where((s) => s.version == widget.overview.product);
+      if (!mounted) return;
+      setState(() {
+        _signoff = mine.isEmpty ? null : mine.first;
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = '$e';
+        _loading = false;
+      });
+    }
+  }
+
+  Future<void> _act(String action) async {
+    final actor = TextEditingController();
+    final basis = TextEditingController();
+    final isReject = action == 'reject';
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(isReject ? '打回 v${widget.overview.product}' : '批准 v${widget.overview.product}'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextField(
+              key: const Key('signoff-actor'),
+              controller: actor,
+              decoration: const InputDecoration(
+                labelText: '署名',
+                helperText: '当前没有身份校验，署名自报，记录里原样留痕',
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              key: const Key('signoff-basis'),
+              controller: basis,
+              minLines: 2,
+              maxLines: 4,
+              decoration: InputDecoration(
+                labelText: isReject ? '打回依据（必填）' : '依据',
+                helperText: isReject ? '打回必须写清楚为什么，否则下一个人只能猜' : '可留空',
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('取消')),
+          FilledButton(
+            key: const Key('signoff-confirm'),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(isReject ? '确认打回' : '确认批准'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+
+    final result = await submitSignoff(
+      baseUrl: widget.baseUrl,
+      version: widget.overview.product,
+      action: action,
+      actor: actor.text.trim(),
+      basis: basis.text.trim(),
+      client: widget.client,
+    );
+    if (!mounted) return;
+
+    if (result.ok) {
+      setState(() => _signoff = result.signoff);
+      return;
+    }
+    if (result.conflict) {
+      setState(() => _signoff = result.signoff);
+    }
+    final message = result.conflict
+        ? '该版本已有裁决：${result.signoff?.actionWord ?? '已裁决'}（${result.signoff?.actor ?? '未知'}），一版只留一条记录'
+        : result.error ?? '提交失败';
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  }
 
   @override
   Widget build(BuildContext context) {
+    final decided = _signoff != null;
+    final canAct = _configured && !_loading && !decided;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const ConclusionBar(
-          conclusion: '计划与动作等接口接通',
-          detail: '门禁结论与渠道变更由 release plan 算出，批准与打回要服务端受理',
-          alert: true,
+        ConclusionBar(
+          conclusion: _conclusion(),
+          detail: _detail(),
+          alert: !decided,
         ),
         Expanded(
           child: SingleChildScrollView(
@@ -33,7 +163,8 @@ class PlanScreen extends StatelessWidget {
                 _Line(
                   title: '计划文件是审批对象',
                   detail: 'release plan -out 写出这一版各渠道从哪到哪、制品的 sha256；'
-                      '审的是这份文件，不是一条命令。',
+                      '审的是这份文件，不是一条命令。这一链路还没接通，'
+                      '所以现在批的是「这一版发不发」，不是「这份计划对不对」。',
                 ),
                 _Line(
                   title: '门禁逐项结论',
@@ -51,22 +182,31 @@ class PlanScreen extends StatelessWidget {
                   children: [
                     FilledButton(
                       key: const Key('action-approve'),
-                      onPressed: null,
+                      onPressed: canAct ? () => _act('approve') : null,
                       child: const Text('批准执行'),
                     ),
                     const SizedBox(width: 10),
                     OutlinedButton(
                       key: const Key('action-reject'),
-                      onPressed: null,
+                      onPressed: canAct ? () => _act('reject') : null,
                       child: const Text('打回'),
                     ),
+                    if (_configured) ...[
+                      const SizedBox(width: 10),
+                      IconButton(
+                        key: const Key('action-refresh'),
+                        tooltip: '重读签核记录',
+                        onPressed: _loading ? null : _refresh,
+                        icon: const Icon(Icons.refresh, size: 18),
+                      ),
+                    ],
                   ],
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  '接口未接通：动作要写进服务端的签核记录（哪份计划、谁批的、什么时候、依据是什么），'
-                  '只落在界面上的批准不算数。',
-                  style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                  _actionNote(),
+                  key: const Key('action-note'),
+                  style: TextStyle(fontSize: 12, color: Colors.grey[600], height: 1.5),
                 ),
                 const SizedBox(height: 20),
                 const SectionTitle(text: '现在能做的'),
@@ -88,6 +228,36 @@ class PlanScreen extends StatelessWidget {
         ),
       ],
     );
+  }
+
+  String _conclusion() {
+    if (_error != null) return '签核记录读不到';
+    if (_signoff != null) return '这一版${_signoff!.actionWord}';
+    if (!_configured) return '未接服务端 · 只能看不能批';
+    return '这一版待裁决';
+  }
+
+  String _detail() {
+    if (_error != null) return _error!;
+    if (_signoff != null) {
+      final basis = _signoff!.basis.isEmpty ? '' : ' · 依据：${_signoff!.basis}';
+      return '${_signoff!.actor} · ${_signoff!.at}$basis';
+    }
+    if (!_configured) {
+      return '工作台读的是打包快照（assets/data/release.json），批准与打回要服务端受理';
+    }
+    return '服务端未记录这一版的裁决；批或打回都会进签核记录';
+  }
+
+  String _actionNote() {
+    if (!_configured) {
+      return '构建时没给服务端地址（--dart-define=PROVIDER_BASE_URL=...），'
+          '按钮不可点。签核记录写在服务端，只落在界面上的批准不算数。';
+    }
+    if (_signoff != null) {
+      return '这一版已经裁决过，一版只留一条签核记录；下一版由新版本号重新开始。';
+    }
+    return '批准或打回都会写进服务端签核记录（哪一版、谁批的、什么时候、依据是什么）。';
   }
 }
 

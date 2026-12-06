@@ -57,6 +57,24 @@ func (s *LocalStore) Get(ctx context.Context, key string) ([]byte, error) {
 	return data, nil
 }
 
+// Put 写入对象（父目录不存在则创建）。
+func (s *LocalStore) Put(ctx context.Context, key string, data []byte) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	path, err := s.resolve(key)
+	if err != nil {
+		return err
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return fmt.Errorf("创建目录失败: %w", err)
+	}
+	if err := os.WriteFile(path, data, 0o644); err != nil {
+		return fmt.Errorf("写入对象失败: %w", err)
+	}
+	return nil
+}
+
 // List 列出前缀下全部对象摘要。
 func (s *LocalStore) List(ctx context.Context, prefix string) ([]ObjectMeta, error) {
 	if err := ctx.Err(); err != nil {
