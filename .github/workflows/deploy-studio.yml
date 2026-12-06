@@ -5,11 +5,6 @@
 #   studio/* tag → Actions（flutter build web + ossutil cp）→ OSS 桶（静态网站模式）
 #   → 阿里云 CDN（studio.product.cloud.quanttide.com，单域名证书）→ 用户浏览器
 #
-# 服务端地址（FC HTTP 触发器直连）：工作台读 /releases/current、提交签核动作都走它。
-# 不给这个参数，工作台只能显示打包快照、批准与打回按钮是灰的。
-env:
-  PROVIDER_BASE_URL: https://qtclouduct-prod-bongtrosfa.cn-hangzhou.fcapp.run
-
 # 所需 GitHub secrets（org 级）：
 #   - ALIYUN_ACCESS_KEY_ID / ALIYUN_ACCESS_KEY_SECRET：RAM 用户 AccessKey（OSS 上传 + CDN 刷新）
 #
@@ -34,6 +29,9 @@ env:
   OSS_BUCKET: qtcloud-product-studio
   OSS_ENDPOINT: oss-cn-hangzhou.aliyuncs.com
   CDN_DOMAIN: studio.product.cloud.quanttide.com
+  # 服务端地址（FC HTTP 触发器直连）：工作台读 /releases/current、提交签核动作都走它。
+  # 不给这个参数，工作台只能显示打包快照、批准与打回按钮是灰的。
+  PROVIDER_BASE_URL: https://qtclouduct-prod-bongtrosfa.cn-hangzhou.fcapp.run
 
 jobs:
   build-and-deploy:
