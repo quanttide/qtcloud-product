@@ -28,7 +28,7 @@ npm run dev / build / lint / test / preview
 
 ## 部署
 
-推 `site/*` tag 触发 `.github/workflows/deploy-site.yml`：构建静态站 → 上传 OSS 桶 `qtcloud-product-site` → 刷新 CDN `product.cloud.quanttide.com`。桶与子域尚未开通。
+推 `site/*` tag 触发 `.github/workflows/deploy-site.yml`：构建静态站 → 上传 OSS 桶 `qtcloud-product-site` → 刷新 CDN `product.cloud.quanttide.com`。线上地址 <https://product.cloud.quanttide.com>。
 
 ## 约束
 
