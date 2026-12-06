@@ -32,7 +32,7 @@ void main() {
     }
   });
 
-  testWidgets('应用打开：产品切换器 + 产品空间导航 + 需求看板矩阵', (WidgetTester tester) async {
+  testWidgets('应用打开：产品切换器 + 产品空间导航 + 规格页', (WidgetTester tester) async {
     tester.view.physicalSize = const Size(1280, 860);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -47,26 +47,16 @@ void main() {
     expect(find.text('测试产品甲'), findsWidgets);
     expect(find.text('alpha'), findsWidgets);
 
-    // 产品空间侧边导航：需求 / 规格 / 开发 / 验收 / 运营
-    expect(find.byKey(const Key('nav-requirements')), findsOneWidget);
+    // 产品空间侧边导航：规格 / 开发 / 验收 / 运营（需求屏已下线）
     expect(find.byKey(const Key('nav-specification')), findsOneWidget);
     expect(find.byKey(const Key('nav-kanban')), findsOneWidget);
     expect(find.byKey(const Key('nav-acceptance')), findsOneWidget);
     expect(find.byKey(const Key('nav-operations')), findsOneWidget);
+    expect(find.byKey(const Key('nav-requirements')), findsNothing);
 
-    // 需求看板：泳道式（活动泳道跨列合并为一张卡）
-    expect(find.text('活动甲'), findsOneWidget);
-    expect(find.text('活动乙'), findsOneWidget);
-    expect(find.text('任务甲一'), findsOneWidget);
-
-    // Release 泳道（全局唯一版本头，可折叠）
-    expect(find.byKey(const Key('release-toggle-MVP 版本')), findsOneWidget);
-    expect(find.byKey(const Key('release-toggle-未来迭代')), findsOneWidget);
-
-    // 双层滚动条容器常显；水平方向多列必然溢出 → 拇指必渲染
-    expect(find.byKey(const Key('scrollbar-vertical')), findsOneWidget);
-    expect(find.byKey(const Key('scrollbar-horizontal')), findsOneWidget);
-    expect(find.byKey(const Key('scrollbar-thumb-horizontal')), findsOneWidget);
+    // 默认落到规格页（事件风暴），不再有故事地图矩阵
+    expect(find.text('规格（事件风暴）'), findsOneWidget);
+    expect(find.text('活动甲'), findsNothing);
   });
 
   testWidgets('产品切换器切换产品（每个产品一个空间）', (WidgetTester tester) async {
@@ -84,8 +74,9 @@ void main() {
     await tester.tap(find.byKey(const Key('switch-beta')));
     await tester.pumpAndSettle();
 
-    expect(find.text('活动丙'), findsOneWidget);
-    expect(find.text('任务丙一'), findsOneWidget);
+    // 空间内容跟着切换：beta 无事件风暴规格 → 空态
+    expect(find.text('测试产品乙'), findsWidgets);
+    expect(find.text('该产品暂无事件风暴规格数据'), findsOneWidget);
   });
 
   test('事件风暴模型：fromJson 解析、事件按时间线排序、关联查找', () {
@@ -204,11 +195,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('⚠ 异常事件'), findsOneWidget);
     expect(find.text('分岔自：产品已登记'), findsOneWidget);
-
-    // 回到需求模块
-    await tester.tap(find.byKey(const Key('nav-requirements')));
-    await tester.pumpAndSettle();
-    expect(find.text('活动甲'), findsOneWidget);
   });
 
   testWidgets('开发看板：状态列渲染 + 拖拽流转', (WidgetTester tester) async {
@@ -443,24 +429,6 @@ void main() {
     // 默认展示量潮产品云，而非第一个产品
     expect(find.text('产品云测试'), findsWidgets);
     expect(find.text('DevOps 测试'), findsNothing);
-  });
-
-  testWidgets('Release 行可折叠与展开', (WidgetTester tester) async {
-    tester.view.physicalSize = const Size(1280, 860);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
-
-    await tester.pumpWidget(MyApp(products: products));
-
-    expect(find.text('故事甲一'), findsOneWidget);
-
-    await tester.tap(find.byKey(const Key('release-toggle-MVP 版本')));
-    await tester.pumpAndSettle();
-    expect(find.text('故事甲一'), findsNothing);
-
-    await tester.tap(find.byKey(const Key('release-toggle-MVP 版本')));
-    await tester.pumpAndSettle();
-    expect(find.text('故事甲一'), findsOneWidget);
   });
 }
 

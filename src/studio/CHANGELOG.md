@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Removed
+
+- 需求屏（用户故事地图矩阵）下线：需求模块从产品空间导航移除，默认页改为规格页；它独占的画布（`widgets/story_map_canvas.dart`）、故事卡（`widgets/story_card.dart`）与列布局（`models/column_def.dart`）同批删除，设计与页面笔记随之结案。`Story` 模型保留——开发、验收、运营三页仍按故事分组。
+
 ## [0.1.0-beta.3] - 2026-08-21
 
 ### Changed

@@ -1,7 +1,7 @@
 # 故事映射数据模型（Model）设计
 
 **更新日期**: 2026年8月16日  
-**来源**: 自 `screens/requirement_screen.md` 与 `widgets/story_mapping.md` 分离  
+**来源**: 自 `screens/requirement_screen.md` 与 `widgets/story_mapping.md` 分离（两者已随需求屏下线删除）  
 **代码位置**: `src/studio/lib/models/story_map_models.dart`
 
 ---
@@ -127,6 +127,4 @@ UserStory(..., phase: ReleasePhase.mvp, release: '1.0')
 
 ## 六、参考
 
-- 页面设计：[screens/requirement_screen.md](../screens/requirement_screen.md)
-- 组件设计：[widgets/story_mapping.md](../widgets/story_mapping.md)
 - Flutter 官方文档：https://flutter.dev

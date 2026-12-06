@@ -4,14 +4,10 @@ import '../models/product_models.dart';
 import 'acceptance_screen.dart';
 import 'kanban_screen.dart';
 import 'operations_screen.dart';
-import 'requirement_screen.dart';
 import 'specification_screen.dart';
 
 /// 产品空间内的模块
 enum ProductModule {
-  /// 需求：用户故事地图看板（二维矩阵）
-  requirements,
-
   /// 规格：事件风暴（数据驱动事件流时间线）
   specification,
 
@@ -38,7 +34,7 @@ class ProductCloudScreen extends StatefulWidget {
 
 class _ProductCloudScreenState extends State<ProductCloudScreen> {
   late Product _selectedProduct;
-  ProductModule _selectedModule = ProductModule.requirements;
+  ProductModule _selectedModule = ProductModule.specification;
 
   @override
   void initState() {
@@ -190,9 +186,6 @@ class _ProductCloudScreenState extends State<ProductCloudScreen> {
                 ),
                 Expanded(
                   child: switch (_selectedModule) {
-                    ProductModule.requirements => RequirementScreen(
-                        stories: _selectedProduct.stories,
-                      ),
                     ProductModule.specification => SpecificationScreen(
                         eventStorm: _selectedProduct.eventStorm,
                       ),
@@ -279,13 +272,6 @@ class _SpaceNav extends StatelessWidget {
             ),
           ),
           // 模块导航
-          _NavItem(
-            key: const Key('nav-requirements'),
-            icon: Icons.view_kanban_outlined,
-            label: '需求',
-            selected: selectedModule == ProductModule.requirements,
-            onTap: () => onSelectModule(ProductModule.requirements),
-          ),
           _NavItem(
             key: const Key('nav-specification'),
             icon: Icons.account_tree_outlined,
