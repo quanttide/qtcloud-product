@@ -13,7 +13,7 @@ type Product = { id: string; name: string }
 type Task = { name: string; stories: string[] }
 type Activity = { name: string; desc: string; tasks: Task[] }
 type StoryMap = { portrait: string; activities: Activity[] }
-type Screen = { name: string; view: string; url: string }
+type Screen = { name: string; view: string; url?: string }
 type Proto = { ver: string; preview: string; screens: Screen[] }
 type Rel = { updatedAt: string; stations: Station[]; note: string }
 type Chapter = 'requirement' | 'prototype' | 'release'
@@ -53,7 +53,9 @@ const stationVerdict = (r: Rel) => {
 }
 const requirementVerdict = (m: StoryMap) =>
   `${m.activities.length} 个活动、${taskCount(m)} 个任务、${storyCount(m)} 条故事`
-const prototypeVerdict = (p: Proto) => `${p.screens.length} 屏，${p.ver}`
+const prototypeVerdict = (p: Proto) => `${p.screens.length} 页，${p.ver}`
+/** 屏可以单开一页，也可以只是原型页里的一个锚点 */
+const screenHref = (p: Proto, s: Screen) => s.url ?? `${p.preview}#${s.view}`
 
 /** 第一层：这个产品发出去了几站；没有站点事实的就不说 */
 function stageVerdict(product: Product): string {
@@ -235,7 +237,7 @@ function PrototypeInfo({ product }: { product: Product }) {
       <ul className="parts">
         {proto.screens.map((s) => (
           <li key={s.view}>
-            <a className="nm" href={s.url} target="_blank" rel="noreferrer">
+            <a className="nm" href={screenHref(proto, s)} target="_blank" rel="noreferrer">
               {s.name}
             </a>
             <span className="pver">{s.view}</span>
@@ -244,7 +246,7 @@ function PrototypeInfo({ product }: { product: Product }) {
       </ul>
 
       <a className="next" href={proto.preview} target="_blank" rel="noreferrer">
-        <span className="nextLabel">看可交互原型</span>
+        <span className="nextLabel">看原型</span>
         <span className="nextArrow" aria-hidden="true">›</span>
       </a>
     </>

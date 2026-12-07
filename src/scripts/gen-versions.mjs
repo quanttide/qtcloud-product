@@ -65,3 +65,10 @@ for (const out of [WORKBENCH_OUT, PROVIDER_OUT]) {
 }
 
 console.log(`versions.json → ${OUTS.length} 处：${parts.length} 个组件；release.json → 工作台 + 服务端`)
+
+// 原型页原样拷进小程序的静态站：仓里只留一份源，小程序点得到。
+const PROTO_SRC = path.resolve(SRC, '../../..', 'data/profile/qtclass/lite.html')
+const PROTO_OUT = path.join(SRC, 'lite/public/qtclass/lite.html')
+fs.mkdirSync(path.dirname(PROTO_OUT), { recursive: true })
+fs.copyFileSync(PROTO_SRC, PROTO_OUT)
+console.log(`qtclass 原型页 → ${path.relative(SRC, PROTO_OUT)}`)

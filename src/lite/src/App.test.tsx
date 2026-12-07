@@ -70,17 +70,15 @@ describe('小程序：结论 + 视觉重点，基本信息不丢', () => {
     expect(container.querySelectorAll('button')).toHaveLength(0)
   })
 
-  it('原型层：三屏、版本、可交互原型外链，零按钮', () => {
+  it('原型层：四页、版本、原型页外链，零按钮', () => {
     go('#/p/qtclass/prototype')
     const { container } = render(<App />)
     expect(screen.getByRole('heading', { level: 1, name: '原型' })).toBeInTheDocument()
-    expect(screen.getByText('3 屏，v0.12')).toBeInTheDocument()
-    expect(container.querySelectorAll('.parts li')).toHaveLength(3)
-    expect(container.querySelectorAll('.parts a')).toHaveLength(3)
-    expect(screen.getByText('看可交互原型').closest('a')).toHaveAttribute(
-      'href',
-      'https://quanttide.github.io/quanttide-course-lab/innovation-prototype/innovation-prototype-latest.html',
-    )
+    expect(screen.getByText('4 页，v0.3')).toBeInTheDocument()
+    expect(container.querySelectorAll('.parts li')).toHaveLength(4)
+    expect(container.querySelectorAll('.parts a')).toHaveLength(4)
+    expect(container.querySelector('.parts a')).toHaveAttribute('href', 'qtclass/lite.html#p1')
+    expect(screen.getByText('看原型').closest('a')).toHaveAttribute('href', 'qtclass/lite.html')
     expect(container.querySelectorAll('button')).toHaveLength(0)
   })
 
