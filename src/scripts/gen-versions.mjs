@@ -66,9 +66,14 @@ for (const out of [WORKBENCH_OUT, PROVIDER_OUT]) {
 
 console.log(`versions.json → ${OUTS.length} 处：${parts.length} 个组件；release.json → 工作台 + 服务端`)
 
-// 原型页原样拷进小程序的静态站：仓里只留一份源，小程序点得到。
+// 原型页的真身在档案仓（父仓子模块，本仓 CI 看不到）。本仓留一份跟着发，
+// 与 versions.json 一样：本地跑一遍从档案仓同步过来，CI 直接用仓库里那份。
 const PROTO_SRC = path.resolve(SRC, '../../..', 'data/profile/qtclass/lite.html')
 const PROTO_OUT = path.join(SRC, 'lite/public/qtclass/lite.html')
-fs.mkdirSync(path.dirname(PROTO_OUT), { recursive: true })
-fs.copyFileSync(PROTO_SRC, PROTO_OUT)
-console.log(`qtclass 原型页 → ${path.relative(SRC, PROTO_OUT)}`)
+if (fs.existsSync(PROTO_SRC)) {
+  fs.mkdirSync(path.dirname(PROTO_OUT), { recursive: true })
+  fs.copyFileSync(PROTO_SRC, PROTO_OUT)
+  console.log(`qtclass 原型页 ← 档案仓，同步到 ${path.relative(SRC, PROTO_OUT)}`)
+} else {
+  console.log(`qtclass 原型页：本地没有档案仓，用仓库里那份 ${path.relative(SRC, PROTO_OUT)}`)
+}

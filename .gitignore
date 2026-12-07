@@ -1,4 +1,2 @@
 node_modules/
 dist/
-# 由 src/scripts/gen-versions.mjs 从 profile 档案里的 qtclass 原型页拷出
-src/lite/public/qtclass/
