@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T09:05:19.478Z",
+  "generatedAt": "2026-12-07T09:14:22.983Z",
   "product": "0.1.0-beta.7",
   "parts": [
     {
@@ -29,7 +29,7 @@
     {
       "name": "小程序",
       "scope": "lite",
-      "ver": "0.1.0-rc.1",
+      "ver": "0.1.0-rc.2",
       "stage": 4
     }
   ],
