@@ -1,24 +1,16 @@
 {
   "qtclass": {
-    "ver": "v0.3",
+    "ver": "V2.0",
     "preview": "qtclass/lite.html",
     "screens": [
-      {
-        "name": "任务大厅",
-        "view": "p1"
-      },
-      {
-        "name": "任务库",
-        "view": "p2"
-      },
-      {
-        "name": "个人中心",
-        "view": "p3"
-      },
-      {
-        "name": "指南",
-        "view": "p4"
-      }
+      { "name": "任务大厅", "view": "p1" },
+      { "name": "课堂", "view": "p2" },
+      { "name": "课程", "view": "p3" },
+      { "name": "课程详情与报名", "view": "p4" },
+      { "name": "作品", "view": "p5" },
+      { "name": "管理（导师视角）", "view": "p6" },
+      { "name": "个人", "view": "p7" },
+      { "name": "全局约定", "view": "p8" }
     ]
   }
 }

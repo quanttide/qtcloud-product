@@ -42,7 +42,7 @@ describe('小程序：两级入口，一页读完一个产品', () => {
     const secs = [...container.querySelectorAll('.secTitle')].map((h) => h.firstChild?.textContent)
     expect(secs).toEqual(['需求', '原型', '发布情况'])
     expect(screen.getByText('2 个活动、4 个任务、8 条故事')).toBeInTheDocument()
-    expect(screen.getByText('4 页，v0.3')).toBeInTheDocument()
+    expect(screen.getByText('8 页，V2.0')).toBeInTheDocument()
     expect(screen.getByText(/都已发到 Web/)).toBeInTheDocument()
   })
 
@@ -55,7 +55,7 @@ describe('小程序：两级入口，一页读完一个产品', () => {
     expect(container.querySelectorAll('.stories li')).toHaveLength(8)
   })
 
-  it('原型段：四页都落到原型页锚点，看原型是外链', () => {
+  it('原型段：八页都落到原型页锚点，看原型是外链', () => {
     go('/products/qtclass')
     const { container } = render(<App />)
     const hrefs = [...container.querySelectorAll('.parts a')].map((a) => a.getAttribute('href'))
@@ -64,6 +64,10 @@ describe('小程序：两级入口，一页读完一个产品', () => {
       'qtclass/lite.html#p2',
       'qtclass/lite.html#p3',
       'qtclass/lite.html#p4',
+      'qtclass/lite.html#p5',
+      'qtclass/lite.html#p6',
+      'qtclass/lite.html#p7',
+      'qtclass/lite.html#p8',
     ])
     expect(screen.getByText('看原型').closest('a')).toHaveAttribute('href', 'qtclass/lite.html')
     expect(container.querySelectorAll('button')).toHaveLength(0)
