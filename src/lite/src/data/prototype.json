@@ -1,0 +1,23 @@
+{
+  "qtclass": {
+    "ver": "v0.12",
+    "preview": "https://quanttide.github.io/quanttide-course-lab/innovation-prototype/innovation-prototype-latest.html",
+    "screens": [
+      {
+        "name": "课程列表页",
+        "view": "view-courses",
+        "url": "https://quanttide.github.io/quanttide-course-lab/innovation-prototype/screens/course-list.html"
+      },
+      {
+        "name": "课程详情页",
+        "view": "view-front",
+        "url": "https://quanttide.github.io/quanttide-course-lab/innovation-prototype/screens/course-detail.html"
+      },
+      {
+        "name": "LMS 管理后台",
+        "view": "view-back",
+        "url": "https://quanttide.github.io/quanttide-course-lab/innovation-prototype/screens/backend-lms.html"
+      }
+    ]
+  }
+}

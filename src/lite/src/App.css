@@ -154,6 +154,11 @@
   background: #f7f3e9;
 }
 
+/* 一个产品有好几层要进时，别把每层都拉成一整屏的距离 */
+.next + .next {
+  margin-top: 0.6rem;
+}
+
 .nextLabel {
   font-size: 1rem;
   font-weight: 800;
@@ -256,10 +261,103 @@
   color: #b3aca0;
 }
 
+/* 站点有地址时给地址，没有才给日期 */
+.at.addr {
+  max-width: 11rem;
+  text-align: right;
+  color: #8a6f34;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
 .seen {
   margin-top: 1rem;
   font-size: 0.72rem;
   color: #b3aca0;
+}
+
+/* ── 需求层：先看为谁做，再看故事地图 ── */
+.portrait {
+  margin: 0.2rem 0 1rem;
+  padding: 0.75rem 0.9rem;
+  border-left: 3px solid #d8cba7;
+  border-radius: 0.5rem;
+  background: #fbf9f3;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: #6f7a72;
+}
+
+.map {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.map .act {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem 0 1.1rem;
+  border-bottom: 1px solid #f1eee6;
+}
+
+.map .act .nm {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #2b332f;
+}
+
+.map .desc {
+  font-size: 0.78rem;
+  line-height: 1.6;
+  color: #8b8574;
+}
+
+.task {
+  padding-left: 0.75rem;
+  border-left: 1px solid #eeeae0;
+}
+
+.tnm {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #4b554f;
+}
+
+.stories {
+  list-style: none;
+  margin: 0.35rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.stories li {
+  position: relative;
+  padding-left: 0.85rem;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: #5b655f;
+}
+
+.stories li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.55rem;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #d8cba7;
+}
+
+/* 原型层的屏名是可点的外链 */
+.parts a.nm {
+  color: #2b332f;
+  text-decoration: none;
 }
 
 .note {

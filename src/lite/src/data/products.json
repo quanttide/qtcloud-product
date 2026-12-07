@@ -2,5 +2,9 @@
   {
     "id": "qtcloud-product",
     "name": "量潮产品云"
+  },
+  {
+    "id": "qtclass",
+    "name": "量潮课堂"
   }
 ]

@@ -6,11 +6,14 @@ React + Vite + TypeScript，与 `src/site` 同构；当前只有首屏 `App.tsx`
 
 ```
 src/lite/
-├── src/App.tsx        # 首屏
+├── src/App.tsx        # 首屏与分层（产品 → 结构 → 需求 → 原型 → 发布）
+├── src/data/          # products / versions / release / requirement / prototype
 ├── src/main.tsx
 ├── index.html
 └── vite.config.ts / vitest.config.ts
 ```
+
+`versions.json` 由 `src/scripts/gen-versions.mjs` 生成（`predev` / `prebuild` / `pretest` 会自动跑）；`release.json`、`products.json`、`requirement.json`、`prototype.json` 手工维护。
 
 ## 命令
 
@@ -28,4 +31,5 @@ npm run dev / build / lint / test / preview
 
 - 只读：不引入写接口调用，不放任何会改变状态的操作
 - 与工作台共用服务端契约，不另立数据结构
+- 需求与原型两份数据是快照，源头改了就手工同步一次；发布事实仍以服务端为准
 - 手机优先：一屏能看完「状态 + 待办 + 最近结果」

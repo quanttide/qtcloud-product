@@ -43,7 +43,8 @@ for (const out of OUTS) {
 }
 
 // 工作台要的是「站走到哪 + 组件到位没有」，两份事实合成一份供渲染。
-const release = JSON.parse(read(RELEASE))
+// release.json 按产品分存，工作台与服端只取产品云自己那一份。
+const release = JSON.parse(read(RELEASE))['qtcloud-product']
 const workbench = {
   generatedAt: payload.generatedAt,
   product,
