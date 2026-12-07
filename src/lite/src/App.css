@@ -276,6 +276,32 @@
   color: #b3aca0;
 }
 
+/* ── 段：一个产品一页里铺开四段，段与段用细线隔 ── */
+.sec {
+  margin-top: 1.1rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid #f1eee6;
+}
+
+.secTitle {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.7rem;
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #8b8574;
+}
+
+.secTitle .verdict {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #b3aca0;
+}
+
 /* ── 需求层：先看为谁做，再看故事地图 ── */
 .portrait {
   margin: 0.2rem 0 1rem;

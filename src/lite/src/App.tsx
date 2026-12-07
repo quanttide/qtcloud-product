@@ -6,7 +6,8 @@ import release from './data/release.json'
 import requirement from './data/requirement.json'
 import prototype from './data/prototype.json'
 
-// 渐进式披露：一层一个结论 + 一个视觉重点，基本信息照样给
+// 两级入口：产品清单 → 一个产品（结构 / 需求 / 原型 / 发布情况都在这一页）。
+// 路径路由，不带 #：/ 、/products/<id>；OSS 把 404 落到 404.html（index 的副本），深链接直开可用。
 type Part = { name: string; scope: string; ver: string; stage: number }
 type Station = { no: string; name: string; state: string; at: string | null; url?: string }
 type Product = { id: string; name: string }
@@ -16,7 +17,7 @@ type StoryMap = { portrait: string; activities: Activity[] }
 type Screen = { name: string; view: string; url?: string }
 type Proto = { ver: string; preview: string; screens: Screen[] }
 type Rel = { updatedAt: string; stations: Station[]; note: string }
-type Chapter = 'requirement' | 'prototype' | 'release'
+type Route = { view: 'list' } | { view: 'product'; id: string }
 
 const STAGES = ['设计', '实现', '验收', '上线']
 const STATE_TEXT: Record<string, string> = { done: '已发', waiting: '等人审', pending: '未发' }
@@ -30,22 +31,28 @@ const protos = prototype as Record<string, Proto>
 // 组件版本这一份眼下只记产品云自己的；需求、原型、发布站点按产品分存。
 const SELF = 'qtcloud-product'
 
-function useRoute() {
-  const read = () => window.location.hash || '#/'
-  const [hash, setHash] = useState(read)
+/** 站内路由：/ 清单、/products/<id> 一个产品 */
+function parsePath(pathname: string): Route {
+  const parts = pathname.replace(/^\//, '').split('/').filter(Boolean)
+  if (parts[0] === 'products' && parts[1]) return { view: 'product', id: decodeURIComponent(parts[1]) }
+  return { view: 'list' }
+}
+
+function useRoute(): Route {
+  const [route, setRoute] = useState<Route>(() => parsePath(window.location.pathname))
   useEffect(() => {
-    const onHash = () => setHash(read())
-    window.addEventListener('hashchange', onHash)
-    return () => window.removeEventListener('hashchange', onHash)
+    const onChange = () => setRoute(parsePath(window.location.pathname))
+    window.addEventListener('popstate', onChange)
+    return () => window.removeEventListener('popstate', onChange)
   }, [])
-  return hash
+  return route
 }
 
 const doneCount = (r: Rel) => r.stations.filter((s) => s.state === 'done').length
 const storyCount = (m: StoryMap) => m.activities.reduce((n, a) => n + a.tasks.reduce((k, t) => k + t.stories.length, 0), 0)
 const taskCount = (m: StoryMap) => m.activities.reduce((n, a) => n + a.tasks.length, 0)
 
-/** 每一层的结论：一句话，说这一层看下来是什么结果 */
+/** 每一段的结论：一句话，说这一段看下来是什么结果 */
 const stationVerdict = (r: Rel) => {
   const done = doneCount(r)
   const left = r.stations.length - done
@@ -54,36 +61,8 @@ const stationVerdict = (r: Rel) => {
 const requirementVerdict = (m: StoryMap) =>
   `${m.activities.length} 个活动、${taskCount(m)} 个任务、${storyCount(m)} 条故事`
 const prototypeVerdict = (p: Proto) => `${p.screens.length} 页，${p.ver}`
-/** 屏可以单开一页，也可以只是原型页里的一个锚点 */
+/** 页可以单开一张，也可以只是原型页里的一个锚点 */
 const screenHref = (p: Proto, s: Screen) => s.url ?? `${p.preview}#${s.view}`
-
-/** 第一层：这个产品发出去了几站；没有站点事实的就不说 */
-function stageVerdict(product: Product): string {
-  const r = rels[product.id]
-  return r ? stationVerdict(r) : '还没排发布'
-}
-
-/** 第二层：组件走到哪一步；没有组件事实的就说需求与原型到哪 */
-function structureVerdict(product: Product): string {
-  if (product.id === SELF) return partsVerdict
-  const map = maps[product.id]
-  const proto = protos[product.id]
-  if (map && proto) return `需求已定，原型 ${proto.screens.length} 屏`
-  if (map) return '需求已定，原型还没有'
-  if (proto) return `原型 ${proto.screens.length} 屏，需求还没有`
-  return '还没有需求与原型'
-}
-
-/** 一个产品的层，按产品实际有的东西给：需求 → 原型 → 发布情况 */
-function chaptersOf(id: string): Chapter[] {
-  const out: Chapter[] = []
-  if (maps[id]) out.push('requirement')
-  if (protos[id]) out.push('prototype')
-  if (rels[id]) out.push('release')
-  return out
-}
-
-const CHAPTER_NAME: Record<Chapter, string> = { requirement: '需求', prototype: '原型', release: '发布情况' }
 const partsVerdict = (() => {
   const top = Math.max(...ver.parts.map((p) => p.stage))
   const bottom = Math.min(...ver.parts.map((p) => p.stage))
@@ -92,6 +71,12 @@ const partsVerdict = (() => {
   const lo = ver.parts.filter((p) => p.stage === bottom).map((p) => p.name).join('、')
   return `${hi}已${STAGES[top - 1]}；${lo}还在${STAGES[bottom - 1]}`
 })()
+
+/** 清单上那一行：这个产品发出去了几站；没有站点事实的就不说 */
+function stageVerdict(product: Product): string {
+  const r = rels[product.id]
+  return r ? stationVerdict(r) : '还没排发布'
+}
 
 function Ring({ done, total: all }: { done: number; total: number }) {
   const r = 17
@@ -131,7 +116,7 @@ function ProductList() {
       <ul className="plist">
         {list.map((p) => (
           <li key={p.id}>
-            <a href={`#/p/${p.id}`}>
+            <a href={`/products/${p.id}`}>
               <span className="body">
                 <span className="nm">{p.name}</span>
                 <span className="verdict">{stageVerdict(p)}</span>
@@ -149,55 +134,40 @@ function ProductList() {
   )
 }
 
-function ProductDetail({ product }: { product: Product }) {
-  const self = product.id === SELF
+/** 一段：标题 + 一句话结论 + 内容 */
+function Section({ name, verdict, children }: { name: string; verdict: string; children: React.ReactNode }) {
   return (
-    <>
-      <a className="back" href="#/" aria-label="返回产品">
-        <span aria-hidden="true">‹</span>
-      </a>
-      <header className="head">
-        <h1>{product.name}</h1>
-        <p className="verdict big">{structureVerdict(product)}</p>
-      </header>
-
-      {self && (
-        <ul className="parts">
-          {ver.parts.map((p) => (
-            <li key={p.scope}>
-              <span className="nm">{p.name}</span>
-              <span className="pver">{p.ver}</span>
-              <Dots stage={p.stage} />
-              <span className={`pstage s${p.stage}`}>{STAGES[p.stage - 1]}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {chaptersOf(product.id).map((c) => (
-        <a key={c} className="next" href={`#/p/${product.id}/${c}`}>
-          <span className="nextLabel">{CHAPTER_NAME[c]}</span>
-          <span className="nextArrow" aria-hidden="true">›</span>
-        </a>
-      ))}
-    </>
+    <section className="sec">
+      <h2 className="secTitle">
+        {name}
+        <span className="verdict">{verdict}</span>
+      </h2>
+      {children}
+    </section>
   )
 }
 
-function RequirementInfo({ product }: { product: Product }) {
-  const map = maps[product.id]
+function Structure() {
   return (
-    <>
-      <a className="back" href={`#/p/${product.id}`} aria-label="返回产品结构">
-        <span aria-hidden="true">‹</span>
-      </a>
-      <header className="head">
-        <h1>需求</h1>
-        <p className="verdict big">{requirementVerdict(map)}</p>
-      </header>
+    <Section name="结构" verdict={partsVerdict}>
+      <ul className="parts">
+        {ver.parts.map((p) => (
+          <li key={p.scope}>
+            <span className="nm">{p.name}</span>
+            <span className="pver">{p.ver}</span>
+            <Dots stage={p.stage} />
+            <span className={`pstage s${p.stage}`}>{STAGES[p.stage - 1]}</span>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  )
+}
 
+function Requirement({ map }: { map: StoryMap }) {
+  return (
+    <Section name="需求" verdict={requirementVerdict(map)}>
       <p className="portrait">{map.portrait}</p>
-
       <ol className="map">
         {map.activities.map((a) => (
           <li key={a.name} className="act">
@@ -216,24 +186,13 @@ function RequirementInfo({ product }: { product: Product }) {
           </li>
         ))}
       </ol>
-
-      <p className="seen">用户故事地图 · {product.name}</p>
-    </>
+    </Section>
   )
 }
 
-function PrototypeInfo({ product }: { product: Product }) {
-  const proto = protos[product.id]
+function Prototype({ proto }: { proto: Proto }) {
   return (
-    <>
-      <a className="back" href={`#/p/${product.id}`} aria-label="返回产品结构">
-        <span aria-hidden="true">‹</span>
-      </a>
-      <header className="head">
-        <h1>原型</h1>
-        <p className="verdict big">{prototypeVerdict(proto)}</p>
-      </header>
-
+    <Section name="原型" verdict={prototypeVerdict(proto)}>
       <ul className="parts">
         {proto.screens.map((s) => (
           <li key={s.view}>
@@ -244,29 +203,19 @@ function PrototypeInfo({ product }: { product: Product }) {
           </li>
         ))}
       </ul>
-
       <a className="next" href={proto.preview} target="_blank" rel="noreferrer">
         <span className="nextLabel">看原型</span>
         <span className="nextArrow" aria-hidden="true">›</span>
       </a>
-    </>
+    </Section>
   )
 }
 
-function ReleaseInfo({ product }: { product: Product }) {
-  const r = rels[product.id]
+function Release({ rel, name }: { rel: Rel; name: string }) {
   return (
-    <>
-      <a className="back" href={`#/p/${product.id}`} aria-label="返回产品结构">
-        <span aria-hidden="true">‹</span>
-      </a>
-      <header className="head">
-        <h1>{product.id === SELF ? ver.product : product.name}</h1>
-        <p className="verdict big">{r.note}</p>
-      </header>
-
+    <Section name="发布情况" verdict={rel.note}>
       <ol className="track">
-        {r.stations.map((s) => (
+        {rel.stations.map((s) => (
           <li key={s.no} className={`stop ${s.state}`}>
             <span className="node">
               {s.state === 'done' && (
@@ -287,45 +236,53 @@ function ReleaseInfo({ product }: { product: Product }) {
           </li>
         ))}
       </ol>
-      <p className="seen">截至 {r.updatedAt}</p>
+      <p className="seen">{name} · 截至 {rel.updatedAt}</p>
+    </Section>
+  )
+}
+
+function ProductPage({ product }: { product: Product }) {
+  const rel = rels[product.id]
+  const map = maps[product.id]
+  const proto = protos[product.id]
+  return (
+    <>
+      <a className="back" href="/" aria-label="返回产品清单">
+        <span aria-hidden="true">‹</span>
+      </a>
+      <header className="head">
+        <h1>{product.name}</h1>
+        <p className="verdict big">{stageVerdict(product)}</p>
+      </header>
+
+      {product.id === SELF && <Structure />}
+      {map && <Requirement map={map} />}
+      {proto && <Prototype proto={proto} />}
+      {rel && <Release rel={rel} name={product.id === SELF ? ver.product : product.name} />}
     </>
   )
 }
 
-function viewFor(hash: string) {
-  const m = hash.match(/^#\/p\/([\w-]+)(\/(requirement|prototype|release))?/)
-  if (!m) return <ProductList />
+function viewFor(route: Route) {
+  if (route.view === 'list') return <ProductList />
 
-  const product = list.find((p) => p.id === m[1])
+  const product = list.find((p) => p.id === route.id)
   if (!product) {
     return (
       <>
-        <a className="back" href="#/" aria-label="返回产品">
+        <a className="back" href="/" aria-label="返回产品清单">
           <span aria-hidden="true">‹</span>
         </a>
         <p className="note">没有这个产品。</p>
       </>
     )
   }
-  if (m[2] === '/requirement') return maps[product.id] ? <RequirementInfo product={product} /> : <NoChapter product={product} />
-  if (m[2] === '/prototype') return protos[product.id] ? <PrototypeInfo product={product} /> : <NoChapter product={product} />
-  return m[2] === '/release' ? <ReleaseInfo product={product} /> : <ProductDetail product={product} />
-}
-
-function NoChapter({ product }: { product: Product }) {
-  return (
-    <>
-      <a className="back" href={`#/p/${product.id}`} aria-label="返回产品结构">
-        <span aria-hidden="true">‹</span>
-      </a>
-      <p className="note">这一层还没有内容。</p>
-    </>
-  )
+  return <ProductPage product={product} />
 }
 
 function App() {
-  const hash = useRoute()
-  return <main className="page">{viewFor(hash)}</main>
+  const route = useRoute()
+  return <main className="page">{viewFor(route)}</main>
 }
 
 export default App

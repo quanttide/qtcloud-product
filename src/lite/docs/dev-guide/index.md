@@ -2,11 +2,11 @@
 
 ## 脚手架
 
-React + Vite + TypeScript，与 `src/site` 同构；当前只有首屏 `App.tsx`。
+React + Vite + TypeScript，与 `src/site` 同构；两级路由在 `App.tsx`。
 
 ```
 src/lite/
-├── src/App.tsx        # 首屏与分层（产品 → 结构 → 需求 → 原型 → 发布）
+├── src/App.tsx        # 两级路由（清单 / 一个产品）+ 四段渲染
 ├── src/data/          # products / versions / release / requirement / prototype
 ├── src/main.tsx
 ├── index.html
@@ -21,11 +21,15 @@ src/lite/
 npm run dev / build / lint / test / preview
 ```
 
+## 路由
+
+路径路由，不带 `#`：`/` 清单、`/products/<产品>` 一个产品。页面按 `window.location.pathname` 渲染，站内链接是真 `<a href>`，点了走整页跳转。
+
+深链接靠 OSS 的 404.html 兼底：部署时把 `index.html` 拷一份成 `404.html`，`/products/qtclass` 这类路径拿到的还是应用本体，前端再按路径渲染。
+
 ## 部署
 
 推 `lite/*` tag 触发 `.github/workflows/deploy-lite.yml`：构建静态站 → 上传 OSS 桶 `qtcloud-product-lite` → 刷新 CDN `lite.product.cloud.quanttide.com`。
-
-判据：**桶与子域尚未开通**，首发前要在 `manifests/terraform` 补站点桶与 CDN。
 
 ## 约束
 
