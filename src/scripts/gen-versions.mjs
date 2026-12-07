@@ -68,8 +68,8 @@ console.log(`versions.json → ${OUTS.length} 处：${parts.length} 个组件；
 
 // 原型页的真身在档案仓（父仓子模块，本仓 CI 看不到）。本仓留一份跟着发，
 // 与 versions.json 一样：本地跑一遍从档案仓同步过来，CI 直接用仓库里那份。
-const PROTO_SRC = path.resolve(SRC, '../../..', 'data/profile/qtclass/lite.html')
-const PROTO_OUT = path.join(SRC, 'lite/public/qtclass/lite.html')
+const PROTO_SRC = path.resolve(SRC, '../../..', 'data/profile/qtclass/prototype-lite.html')
+const PROTO_OUT = path.join(SRC, 'lite/public/qtclass/prototype-lite.html')
 if (fs.existsSync(PROTO_SRC)) {
   fs.mkdirSync(path.dirname(PROTO_OUT), { recursive: true })
   fs.copyFileSync(PROTO_SRC, PROTO_OUT)

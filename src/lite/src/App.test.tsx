@@ -60,16 +60,16 @@ describe('小程序：两级入口，一页读完一个产品', () => {
     const { container } = render(<App />)
     const hrefs = [...container.querySelectorAll('.parts a')].map((a) => a.getAttribute('href'))
     expect(hrefs).toEqual([
-      'qtclass/lite.html#p1',
-      'qtclass/lite.html#p2',
-      'qtclass/lite.html#p3',
-      'qtclass/lite.html#p4',
-      'qtclass/lite.html#p5',
-      'qtclass/lite.html#p6',
-      'qtclass/lite.html#p7',
-      'qtclass/lite.html#p8',
+      'qtclass/prototype-lite.html#p1',
+      'qtclass/prototype-lite.html#p2',
+      'qtclass/prototype-lite.html#p3',
+      'qtclass/prototype-lite.html#p4',
+      'qtclass/prototype-lite.html#p5',
+      'qtclass/prototype-lite.html#p6',
+      'qtclass/prototype-lite.html#p7',
+      'qtclass/prototype-lite.html#p8',
     ])
-    expect(screen.getByText('看原型').closest('a')).toHaveAttribute('href', 'qtclass/lite.html')
+    expect(screen.getByText('看原型').closest('a')).toHaveAttribute('href', 'qtclass/prototype-lite.html')
     expect(container.querySelectorAll('button')).toHaveLength(0)
   })
 
