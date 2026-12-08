@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T09:28:07.062Z",
+  "generatedAt": "2026-12-08T08:04:22.583Z",
   "product": "0.1.0-beta.7",
   "stationsUpdatedAt": "2026-12-05",
   "stations": [
@@ -61,7 +61,7 @@
     {
       "name": "小程序",
       "scope": "lite",
-      "ver": "0.1.0-rc.3",
+      "ver": "0.1.0-rc.4",
       "stage": 4,
       "note": "4 上线 · 有线上地址 lite.product.cloud.quanttide.com"
     }
