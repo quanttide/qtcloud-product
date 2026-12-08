@@ -35,12 +35,12 @@ describe('小程序：两级入口，一页读完一个产品', () => {
     expect(container.querySelectorAll('button')).toHaveLength(0)
   })
 
-  it('二级：课堂一页到底——需求、原型、发布情况三段，每段一个结论句', () => {
+  it('二级：课堂一页到底——需求、原型、计划、发布情况四段，每段一个结论句', () => {
     go('/products/qtclass')
     const { container } = render(<App />)
     expect(screen.getByRole('heading', { level: 1, name: '量潮课堂' })).toBeInTheDocument()
     const secs = [...container.querySelectorAll('.secTitle')].map((h) => h.firstChild?.textContent)
-    expect(secs).toEqual(['需求', '原型', '发布情况'])
+    expect(secs).toEqual(['需求', '原型', '计划', '发布情况'])
     expect(screen.getByText('2 个活动、4 个任务、8 条故事')).toBeInTheDocument()
     expect(screen.getByText('8 页，V2.0')).toBeInTheDocument()
     expect(screen.getByText(/都已发到 Web/)).toBeInTheDocument()
@@ -70,6 +70,16 @@ describe('小程序：两级入口，一页读完一个产品', () => {
       'qtclass/prototype-lite.html#p8',
     ])
     expect(screen.getByText('看原型').closest('a')).toHaveAttribute('href', 'qtclass/prototype-lite.html')
+    expect(container.querySelectorAll('button')).toHaveLength(0)
+  })
+
+  it('计划段：九个阶段带优先级，支付项挂在段尾，不是链接', () => {
+    go('/products/qtclass')
+    const { container } = render(<App />)
+    expect(screen.getByText('9 个阶段 · 4 个 P0')).toBeInTheDocument()
+    expect(container.querySelectorAll('.planlist li')).toHaveLength(9)
+    expect(screen.getByText(/等支付云/)).toBeInTheDocument()
+    expect(container.querySelectorAll('.planlist a')).toHaveLength(0)
     expect(container.querySelectorAll('button')).toHaveLength(0)
   })
 

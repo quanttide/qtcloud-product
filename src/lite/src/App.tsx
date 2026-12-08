@@ -5,6 +5,7 @@ import versions from './data/versions.json'
 import release from './data/release.json'
 import requirement from './data/requirement.json'
 import prototype from './data/prototype.json'
+import planData from './data/plan.json'
 
 // 两级入口：产品清单 → 一个产品（结构 / 需求 / 原型 / 发布情况都在这一页）。
 // 路径路由，不带 #：/ 、/products/<id>；OSS 把 404 落到 404.html（index 的副本），深链接直开可用。
@@ -16,6 +17,8 @@ type Activity = { name: string; desc: string; tasks: Task[] }
 type StoryMap = { portrait: string; activities: Activity[] }
 type Screen = { name: string; view: string; url?: string }
 type Proto = { ver: string; preview: string; screens: Screen[] }
+type PlanPhase = { name: string; pri: 'P0' | 'P1'; note: string }
+type Plan = { updatedAt: string; phases: PlanPhase[]; pending: string }
 type Rel = { updatedAt: string; stations: Station[]; note: string }
 type Route = { view: 'list' } | { view: 'product'; id: string }
 
@@ -27,6 +30,7 @@ const rels = release as Record<string, Rel>
 const list = products as Product[]
 const maps = requirement as Record<string, StoryMap>
 const protos = prototype as Record<string, Proto>
+const plans = planData as Record<string, Plan>
 
 // 组件版本这一份眼下只记产品云自己的；需求、原型、发布站点按产品分存。
 const SELF = 'qtcloud-product'
@@ -211,6 +215,26 @@ function Prototype({ proto }: { proto: Proto }) {
   )
 }
 
+/** 计划段：迭代计划的阶段快照，源头改了手工同步 */
+function Plan({ plan }: { plan: Plan }) {
+  const p0 = plan.phases.filter((p) => p.pri === 'P0').length
+  return (
+    <Section name="计划" verdict={`${plan.phases.length} 个阶段 · ${p0} 个 P0`}>
+      <ol className="planlist">
+        {plan.phases.map((p) => (
+          <li key={p.name}>
+            <span className={`pri ${p.pri.toLowerCase()}`}>{p.pri}</span>
+            <span className="nm">{p.name}</span>
+            <span className="pnote">{p.note}</span>
+          </li>
+        ))}
+      </ol>
+      <p className="pending">{plan.pending}</p>
+      <p className="seen">计划 · 截至 {plan.updatedAt}</p>
+    </Section>
+  )
+}
+
 function Release({ rel, name }: { rel: Rel; name: string }) {
   return (
     <Section name="发布情况" verdict={rel.note}>
@@ -245,6 +269,7 @@ function ProductPage({ product }: { product: Product }) {
   const rel = rels[product.id]
   const map = maps[product.id]
   const proto = protos[product.id]
+  const plan = plans[product.id]
   return (
     <>
       <a className="back" href="/" aria-label="返回产品清单">
@@ -258,6 +283,7 @@ function ProductPage({ product }: { product: Product }) {
       {product.id === SELF && <Structure />}
       {map && <Requirement map={map} />}
       {proto && <Prototype proto={proto} />}
+      {plan && <Plan plan={plan} />}
       {rel && <Release rel={rel} name={product.id === SELF ? ver.product : product.name} />}
     </>
   )
