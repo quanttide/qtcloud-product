@@ -48,6 +48,15 @@ jobs:
         with:
           flutter-version: '3.44.8'
 
+      # 产品档案与发布快照由生成器加工，构建前先跑一遍，避免上线旧数据
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Generate archive data
+        run: node src/scripts/gen-versions.mjs
+
       - name: Build Web
         working-directory: src/studio
         run: |

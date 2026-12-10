@@ -2,18 +2,18 @@
 
 ## 脚手架
 
-React + Vite + TypeScript，与 `src/site` 同构；两级路由在 `App.tsx`。
+React + Vite + TypeScript，与 `src/site` 同构。整站只有一页：`App.tsx` 里六段内容全是常量，没有路由、不读数据。
 
 ```
 src/lite/
-├── src/App.tsx        # 两级路由（清单 / 一个产品）+ 四段渲染
-├── src/data/          # products / versions / release / requirement / prototype
+├── src/App.tsx        # 一页架构说明：端位 / 两层关系 / 配方 / 四朵云 / 客户 / 出口
+├── src/App.test.tsx   # 六段内容 + 两条边界（无清单、无版本号）
 ├── src/main.tsx
 ├── index.html
 └── vite.config.ts / vitest.config.ts
 ```
 
-`versions.json` 由 `src/scripts/gen-versions.mjs` 生成（`predev` / `prebuild` / `pretest` 会自动跑）；`release.json`、`products.json`、`requirement.json`、`prototype.json`、`plan.json` 手工维护。
+产品档案的六份数据（清单、结构、需求、原型、计划、发布轨道）不在这里，在 `src/studio/assets/data/product/`；原型页在 `src/studio/assets/prototype/`。想改内容就改这一页，想改事实就去工作台那侧。
 
 ## 命令
 
@@ -21,20 +21,16 @@ src/lite/
 npm run dev / build / lint / test / preview
 ```
 
-## 路由
-
-路径路由，不带 `#`：`/` 清单、`/products/<产品>` 一个产品。页面按 `window.location.pathname` 渲染，站内链接是真 `<a href>`，点了走整页跳转。
-
-深链接靠 OSS 的 404.html 兼底：部署时把 `index.html` 拷一份成 `404.html`，`/products/qtclass` 这类路径拿到的还是应用本体，前端再按路径渲染。
+`predev` / `prebuild` / `pretest` 仍会跑 `src/scripts/gen-versions.mjs`：它写的是 site 与 studio 的 `versions.json`、studio 的发布快照，与本端无关（保留这层是因为生成器先落在 lite 的 package 脚本里，尚未迁走）。
 
 ## 部署
 
-推 `lite/*` tag 触发 `.github/workflows/deploy-lite.yml`：构建静态站 → 上传 OSS 桶 `qtcloud-product-lite` → 刷新 CDN `lite.product.cloud.quanttide.com`。
+推 `lite/*` tag 触发 `.github/workflows/deploy-lite.yml`：构建静态站 → 上传 OSS 桶 `qtcloud-product-lite` → 刷新 CDN `lite.product.cloud.quanttide.com`。产物里不再有 `qtclass/` 原型目录。
 
 ## 约束
 
-- 只读：不引入写接口调用，不放任何会改变状态的操作
-- 与工作台共用服务端契约，不另立数据结构
-- 需求、原型与计划三份数据是快照，源头改了就手工同步一次；发布事实仍以服务端为准
-- 原型页（`public/qtclass/prototype-lite.html`）的真身在档案仓，本仓留一份跟着发；本地 `gen:data` 会从档案仓覆盖过来，CI 看不到档案仓、用仓库里那份。改原型改档案仓那份，提交前先在本地跑一遍 `npm run build` 或 `npm run gen:data` 同步
-- 手机优先：一屏能看完「状态 + 待办 + 最近结果」
+- **不摆厨房信息**：组件版本、阶段、需求故事、原型锚点、迭代计划、发布轨道一律不上这一端；测试里 `已发 N 站`、`0.1.0-beta` 两条断言守住这条线
+- **零操作**：没有按钮、没有表单、没有写接口
+- **口径只认口述**：页面文字以创始人在 CEO 办公室（2026-12-10）的科普为准，改文案先改口径
+- **出口唯一**：内部事实只留一条去工作台的链接（`studio.product.cloud.quanttide.com`），不做第二份快照
+- 手机优先：窄屏一列读完，不横向滚动

@@ -1,13 +1,13 @@
-/* 一层一个结论 + 一个视觉重点；基本信息留着，但不散乱 */
+/* 一页讲完架构：每段一行结论 + 一块可扫的内容，纸色，不用卡片堆 */
 .page {
-  width: min(30rem, 100%);
+  width: min(34rem, 100%);
   margin: 0 auto;
-  padding: 1.4rem 1.1rem 2.4rem;
+  padding: 1.4rem 1.1rem 3rem;
   min-height: 100vh;
 }
 
 .head {
-  padding-bottom: 0.9rem;
+  padding-bottom: 1rem;
 }
 
 .head h1 {
@@ -18,7 +18,7 @@
   color: #3f4a45;
 }
 
-/* 结论句：每层最重要的一行，比正文重、比标题轻 */
+/* 结论句：每段最重要的一行，比正文重、比标题轻 */
 .verdict {
   display: block;
   margin-top: 0.3rem;
@@ -28,255 +28,13 @@
 }
 
 .verdict.big {
+  margin-top: 0.45rem;
   font-size: 0.95rem;
+  line-height: 1.55;
   color: #6f5f3a;
 }
 
-.back {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2rem;
-  height: 2rem;
-  margin: 0 0 0.4rem -0.4rem;
-  font-size: 1.3rem;
-  color: #b3aca0;
-}
-
-/* ── 一层：卡片 + 环 ── */
-.plist {
-  list-style: none;
-  margin: 0.8rem 0 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.7rem;
-}
-
-.plist a {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1.2rem 1.15rem;
-  background: #fff;
-  border: 1px solid #efece4;
-  border-radius: 1.1rem;
-}
-
-.plist .nm {
-  font-size: 1.12rem;
-  font-weight: 800;
-  color: #2b332f;
-}
-
-.ring {
-  width: 56px;
-  height: 56px;
-  flex: 0 0 auto;
-}
-
-.ringBase {
-  fill: none;
-  stroke: #eeeae0;
-  stroke-width: 4;
-}
-
-.ringArc {
-  fill: none;
-  stroke: #b39a63;
-  stroke-width: 4;
-  stroke-linecap: round;
-}
-
-/* ── 二层：五点阵列表 ── */
-.parts {
-  list-style: none;
-  margin: 0.6rem 0 0;
-  padding: 0;
-}
-
-.parts li {
-  display: grid;
-  grid-template-columns: 1fr auto auto auto;
-  align-items: center;
-  gap: 0.55rem;
-  padding: 0.75rem 0;
-  border-bottom: 1px solid #f1eee6;
-}
-
-.parts .nm {
-  font-size: 0.98rem;
-  font-weight: 800;
-  color: #2b332f;
-}
-
-.pver {
-  font-size: 0.7rem;
-  color: #b3aca0;
-}
-
-.dots {
-  display: inline-flex;
-  gap: 3px;
-}
-
-.dots i {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #eeeae0;
-}
-
-.dots i.on {
-  background: #c2b087;
-}
-
-.pstage {
-  min-width: 2.1rem;
-  font-size: 0.72rem;
-  font-weight: 700;
-  text-align: right;
-  color: #9a9384;
-}
-
-.pstage.s4 {
-  color: #8a6f34;
-}
-
-.next {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 1.8rem;
-  padding: 1rem 1.15rem;
-  border-radius: 0.9rem;
-  background: #f7f3e9;
-}
-
-/* 一个产品有好几层要进时，别把每层都拉成一整屏的距离 */
-.next + .next {
-  margin-top: 0.6rem;
-}
-
-.nextLabel {
-  font-size: 1rem;
-  font-weight: 800;
-  color: #6f5f3a;
-}
-
-.nextArrow {
-  font-size: 1.2rem;
-  color: #c0b190;
-}
-
-/* ── 三层：轨道 ── */
-.track {
-  list-style: none;
-  margin: 1rem 0 0;
-  padding: 0;
-}
-
-.stop {
-  position: relative;
-  display: grid;
-  grid-template-columns: 1.75rem 1fr auto auto;
-  align-items: center;
-  gap: 0.7rem;
-  padding: 0 0 1.5rem 0;
-}
-
-.stop::before {
-  content: '';
-  position: absolute;
-  left: 0.83rem;
-  top: 1.8rem;
-  bottom: 0.15rem;
-  width: 2px;
-  background: repeating-linear-gradient(180deg, #e2ddd0 0 4px, transparent 4px 8px);
-}
-
-.stop.done::before {
-  background: #d8cba7;
-}
-
-.stop:last-child {
-  padding-bottom: 0;
-}
-
-.stop:last-child::before {
-  display: none;
-}
-
-.node {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  border-radius: 50%;
-  background: #fff;
-  border: 2px dashed #d5cebd;
-}
-
-.stop.done .node {
-  background: #b39a63;
-  border: 2px solid #b39a63;
-}
-
-.node svg {
-  width: 1rem;
-  height: 1rem;
-  fill: none;
-  stroke: #fff;
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.stop .nm {
-  font-size: 1rem;
-  font-weight: 800;
-  color: #2b332f;
-}
-
-.stop:not(.done) .nm {
-  color: #9aa29c;
-}
-
-.st-state {
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: #8a6f34;
-}
-
-.stop:not(.done) .st-state {
-  color: #a7aeb3;
-}
-
-.at {
-  font-size: 0.7rem;
-  color: #b3aca0;
-}
-
-/* 站点有地址时给地址，没有才给日期 */
-.at.addr {
-  max-width: 11rem;
-  text-align: right;
-  color: #8a6f34;
-  text-decoration: none;
-  overflow-wrap: anywhere;
-}
-
-.seen {
-  margin-top: 1rem;
-  font-size: 0.72rem;
-  color: #b3aca0;
-}
-
-/* ── 段：一个产品一页里铺开四段，段与段用细线隔 ── */
+/* ── 段：一页铺开六段，段与段用细线隔 ── */
 .sec {
   margin-top: 1.1rem;
   padding-top: 1.1rem;
@@ -297,151 +55,242 @@
 
 .secTitle .verdict {
   margin: 0;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 700;
+  text-align: right;
   color: #b3aca0;
 }
 
-/* ── 需求层：先看为谁做，再看故事地图 ── */
-.portrait {
-  margin: 0.2rem 0 1rem;
-  padding: 0.75rem 0.9rem;
-  border-left: 3px solid #d8cba7;
-  border-radius: 0.5rem;
-  background: #fbf9f3;
+.note {
   font-size: 0.82rem;
-  line-height: 1.55;
-  color: #6f7a72;
+  line-height: 1.6;
+  color: #9aa29c;
 }
 
-.map {
+.body {
+  font-size: 0.9rem;
+  line-height: 1.7;
+  color: #4b554f;
+}
+
+/* ── 四个端位：一行一个，lite 自己加重 ── */
+.roles {
   list-style: none;
-  margin: 0;
+  margin: 0.6rem 0 0.2rem;
   padding: 0;
-}
-
-.map .act {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  padding: 1rem 0 1.1rem;
-  border-bottom: 1px solid #f1eee6;
 }
 
-.map .act .nm {
-  font-size: 1.05rem;
+.role {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid #efece4;
+  border-radius: 0.8rem;
+  background: #fff;
+}
+
+.role.here {
+  border-color: #d8cba7;
+  background: #fbf9f3;
+}
+
+.roleHead {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+}
+
+.roleName {
+  font-size: 0.82rem;
   font-weight: 800;
-  color: #2b332f;
+  color: #8a6f34;
+  background: transparent;
 }
 
-.map .desc {
-  font-size: 0.78rem;
-  line-height: 1.6;
-  color: #8b8574;
-}
-
-.task {
-  padding-left: 0.75rem;
-  border-left: 1px solid #eeeae0;
-}
-
-.tnm {
-  display: block;
-  font-size: 0.9rem;
+.roleWho {
+  font-size: 0.8rem;
   font-weight: 700;
   color: #4b554f;
 }
 
-.stories {
+.roleWhat {
+  font-size: 0.82rem;
+  line-height: 1.6;
+  color: #7a847d;
+}
+
+/* ── 两层关系：两对并列，主体不同 ── */
+.pairs {
   list-style: none;
-  margin: 0.35rem 0 0;
+  margin: 0.6rem 0 0;
   padding: 0;
   display: flex;
   flex-direction: column;
+  gap: 0.6rem;
+}
+
+.pair {
+  display: flex;
+  flex-direction: column;
   gap: 0.3rem;
+  padding: 0.85rem 0.9rem;
+  border-left: 3px solid #d8cba7;
+  border-radius: 0.5rem;
+  background: #fbf9f3;
 }
 
-.stories li {
-  position: relative;
-  padding-left: 0.85rem;
-  font-size: 0.82rem;
-  line-height: 1.55;
-  color: #5b655f;
-}
-
-.stories li::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0.55rem;
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: #d8cba7;
-}
-
-/* 原型层的屏名是可点的外链 */
-.parts a.nm {
-  color: #2b332f;
-  text-decoration: none;
-}
-
-.note {
-  font-size: 0.84rem;
-  color: #9aa29c;
-}
-
-/* ── 计划段：迭代计划的阶段快照，源头改了手工同步 ── */
-.planlist {
-  list-style: none;
-  margin: 0.4rem 0 0;
-  padding: 0;
-}
-
-.planlist li {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 0.15rem 0.55rem;
-  padding: 0.7rem 0;
-  border-bottom: 1px solid #f1eee6;
-}
-
-.pri {
-  align-self: start;
-  min-width: 1.9rem;
-  padding: 0.1rem 0.3rem;
-  border-radius: 0.3rem;
-  font-size: 0.66rem;
-  font-weight: 800;
-  text-align: center;
-}
-
-.pri.p0 {
-  background: #f7f3e9;
-  color: #8a6f34;
-}
-
-.pri.p1 {
-  background: #f1eee6;
-  color: #9a9384;
-}
-
-.planlist .nm {
+.pairName {
   font-size: 0.95rem;
   font-weight: 800;
   color: #2b332f;
 }
 
-.planlist .pnote {
-  grid-column: 2;
+.pairBody {
+  font-size: 0.82rem;
+  line-height: 1.6;
+  color: #5b655f;
+}
+
+.pairChain {
+  font-size: 0.76rem;
+  color: #9a9384;
+}
+
+/* ── 配方四步：竖着走一遍，序号连起来 ── */
+.flow {
+  list-style: none;
+  margin: 0.7rem 0 0.6rem;
+  padding: 0;
+}
+
+.step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.5rem auto 1fr;
+  grid-template-areas:
+    'no at what'
+    'no note note';
+  gap: 0.15rem 0.6rem;
+  padding: 0 0 1rem 0;
+}
+
+.step::before {
+  content: '';
+  position: absolute;
+  left: 0.7rem;
+  top: 1.5rem;
+  bottom: 0.1rem;
+  width: 2px;
+  background: repeating-linear-gradient(180deg, #e2ddd0 0 4px, transparent 4px 8px);
+}
+
+.step:last-child {
+  padding-bottom: 0;
+}
+
+.step:last-child::before {
+  display: none;
+}
+
+.stepNo {
+  grid-area: no;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: #b39a63;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #fff;
+}
+
+.stepAt {
+  grid-area: at;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #2b332f;
+}
+
+.stepWhat {
+  grid-area: what;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #8a6f34;
+}
+
+.stepNote {
+  grid-area: note;
   font-size: 0.78rem;
   line-height: 1.55;
   color: #8b8574;
 }
 
-.pending {
-  margin: 0.7rem 0 0;
+/* ── 每朵云：治哪种混乱，产品云自己标出元层 ── */
+.clouds {
+  list-style: none;
+  margin: 0.6rem 0 0.2rem;
+  padding: 0;
+}
+
+.cloud {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.15rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid #f1eee6;
+}
+
+.cloudName {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #2b332f;
+}
+
+.cloudChaos {
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: #7a847d;
+}
+
+.cloudFix {
+  font-size: 0.78rem;
+  line-height: 1.55;
+  color: #a8a091;
+}
+
+.cloud.self .cloudName {
+  color: #8a6f34;
+}
+
+.cloud.self .cloudFix {
+  color: #8a6f34;
+}
+
+/* ── 出口：内部信息在厨房，给一条路径 ── */
+.exit {
+  margin-top: 1.6rem;
+  padding-top: 1rem;
+  border-top: 1px solid #f1eee6;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.exitText {
   font-size: 0.78rem;
   line-height: 1.6;
-  color: #b3aca0;
+  color: #9aa29c;
+}
+
+.exitLink {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #8a6f34;
+  overflow-wrap: anywhere;
 }

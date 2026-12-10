@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.1.0-beta.8] - 2026-12-10
+
+### 产品档案归位：lite 的五段事实搬进工作台
+
+- 侧栏新增「产品」屏：产品清单带发布结论，点一行进详情，一页读完结构、需求、原型、计划、发布情况
+- 结构按组件逐行给版本、四点阵阶段与阶段词；需求给画像 + 活动/任务/故事三层；原型给页清单并可打开原型页；计划带 P0/P1 与待外部依赖项；发布轨道按站给状态、日期或地址
+- 数据是真实业务数据，从 lite 迁到 `assets/data/product/`（六份 JSON）；原型页随之进 `assets/prototype/`，随 Web 版发布
+- `gen-versions.mjs` 的发布轨道输入改为 `assets/data/product/release.json`，组件版本写 site 与 studio 两处；deploy-studio 构建前补跑生成器
+- 依赖新增 `url_launcher`（打开原型页）
+
 All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),

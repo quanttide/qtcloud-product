@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 0.1.0-beta.7
+version: 0.1.0-beta.8
 
 environment:
   sdk: ^3.10.4
@@ -35,6 +35,7 @@ dependencies:
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
   http: ^1.6.0
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:
@@ -62,6 +63,10 @@ flutter:
   # 发布现状：由 src/scripts/gen-versions.mjs 从仓内事实加工，工作台只读取渲染
   assets:
     - assets/data/release.json
+    # 产品档案：清单、结构、需求、原型、计划、发布轨道（真实业务数据，原在 lite）
+    - assets/data/product/
+    # 原型页：随 Web 版发布，产品详情里点开
+    - assets/prototype/qtclass/prototype-lite.html
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

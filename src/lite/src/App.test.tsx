@@ -1,103 +1,77 @@
-import { describe, it, expect, afterEach, beforeEach } from 'vitest'
+import { describe, it, expect, afterEach } from 'vitest'
 import { render, screen, cleanup } from '@testing-library/react'
 import '@testing-library/jest-dom/vitest'
 import App from './App'
 
-const go = (path: string) => window.history.pushState({}, '', path)
-
-beforeEach(() => go('/'))
 afterEach(cleanup)
 
-describe('小程序：两级入口，一页读完一个产品', () => {
-  it('一级：产品名、结论句、有站点才给环，链接是路径不是 #', () => {
+describe('lite：餐厅一页讲完架构，不摆厨房的版本与排期', () => {
+  it('五段按顺序铺开，标题是架构自己的词', () => {
     const { container } = render(<App />)
-    expect(screen.getByText('量潮产品云')).toBeInTheDocument()
-    expect(screen.getByText('已发 2 站，还差 2 站')).toBeInTheDocument()
-    expect(screen.getByText('量潮课堂')).toBeInTheDocument()
-    expect(screen.getByText('已发 2 站')).toBeInTheDocument()
-    expect(container.querySelectorAll('.ring')).toHaveLength(2)
-    const hrefs = [...container.querySelectorAll('.plist a')].map((a) => a.getAttribute('href'))
-    expect(hrefs).toEqual(['/products/qtcloud-product', '/products/qtclass'])
-  })
-
-  it('二级：产品云一页到底——结构与发布情况两段，没有需求与原型', () => {
-    go('/products/qtcloud-product')
-    const { container } = render(<App />)
-    expect(screen.getByRole('heading', { level: 1, name: '量潮产品云' })).toBeInTheDocument()
     const secs = [...container.querySelectorAll('.secTitle')].map((h) => h.firstChild?.textContent)
-    expect(secs).toEqual(['结构', '发布情况'])
-    expect(container.querySelectorAll('.parts li')).toHaveLength(5)
-    expect(container.querySelectorAll('.stop')).toHaveLength(4)
-    expect(container.querySelectorAll('.stop.done')).toHaveLength(2)
-    expect(container.querySelectorAll('.node svg')).toHaveLength(2)
-    expect(screen.getByText(/Linux 两站尚未发/)).toBeInTheDocument()
-    expect(screen.getAllByText('0.1.0-beta.7').length).toBeGreaterThan(0)
+    expect(secs).toEqual(['四个端位', '两层关系', '配方', '每朵云治一种混乱', '客户与验收'])
+  })
+
+  it('首屏一句结论把配方走完四个位置', () => {
+    render(<App />)
+    expect(
+      screen.getByText('同一份配方：在云里写下，在门店上架，在厨房照着做，在餐厅交给你'),
+    ).toBeInTheDocument()
+  })
+
+  it('四个端位：site 店招、lite 餐厅、studio 厨房、cli 给 AI 取货，lite 自己加重', () => {
+    const { container } = render(<App />)
+    const roles = [...container.querySelectorAll('.roleName')].map((c) => c.textContent)
+    expect(roles).toEqual(['site', 'lite', 'studio', 'cli'])
+    expect(container.querySelectorAll('.role.here')).toHaveLength(1)
+    expect(container.querySelector('.role.here .roleName')).toHaveTextContent('lite')
+    expect(screen.getByText(/餐厅：上架的是能直接用的东西/)).toBeInTheDocument()
+    expect(screen.getByText(/厨房：照着配方加工/)).toBeInTheDocument()
+  })
+
+  it('两层关系分两对，主体不混：门店与中央厨房在前，餐厅与厨房在后', () => {
+    const { container } = render(<App />)
+    const names = [...container.querySelectorAll('.pairName')].map((n) => n.textContent)
+    expect(names).toEqual(['门店与中央厨房', '餐厅与厨房'])
+    expect(screen.getByText(/量潮数据、量潮课堂、量潮咨询、量潮云 是门店/)).toBeInTheDocument()
+    expect(screen.getByText(/studio 是厨房、lite 是餐厅、site 是店招/)).toBeInTheDocument()
+  })
+
+  it('配方四步：云里写下 → 门店上架 → studio 照着做 → lite 交出去，附三条约束', () => {
+    const { container } = render(<App />)
+    expect(container.querySelectorAll('.step')).toHaveLength(4)
+    const at = [...container.querySelectorAll('.stepAt')].map((s) => s.textContent)
+    expect(at).toEqual(['云里', '门店', 'studio', 'lite'])
+    expect(screen.getByText(/餐厅不生产/)).toBeInTheDocument()
+    expect(screen.getByText(/厨房不接待/)).toBeInTheDocument()
+    expect(screen.getByText(/改配方两处同时变/)).toBeInTheDocument()
+  })
+
+  it('四朵云各治一种混乱，产品云标成元层；量潮云的双职单独交代', () => {
+    const { container } = render(<App />)
+    expect(container.querySelectorAll('.cloud')).toHaveLength(4)
+    expect(container.querySelectorAll('.cloud.self')).toHaveLength(1)
+    expect(container.querySelector('.cloud.self .cloudName')).toHaveTextContent('产品云')
+    expect(screen.getByText(/元层：先把产品之间是什么关系讲明白/)).toBeInTheDocument()
+    expect(screen.getByText(/量潮云同时是四家门店之一/)).toBeInTheDocument()
+  })
+
+  it('客户是企业或团队，实训基地是第一个外部企业用户', () => {
+    render(<App />)
+    expect(screen.getByText('客户是企业或团队，不是个人')).toBeInTheDocument()
+    expect(screen.getByText(/第一个外部企业用户/)).toBeInTheDocument()
+  })
+
+  it('不再有产品清单与版本号：内部事实只留一条去工作台的出口', () => {
+    const { container } = render(<App />)
+    expect(container.querySelector('.plist')).toBeNull()
+    expect(screen.queryByText('已发 2 站，还差 2 站')).toBeNull()
+    expect(screen.queryByText(/0\.1\.0-beta/)).toBeNull()
+    expect(screen.queryByRole('heading', { name: '产品' })).toBeNull()
     expect(container.querySelectorAll('button')).toHaveLength(0)
-  })
-
-  it('二级：课堂一页到底——需求、原型、计划、发布情况四段，每段一个结论句', () => {
-    go('/products/qtclass')
-    const { container } = render(<App />)
-    expect(screen.getByRole('heading', { level: 1, name: '量潮课堂' })).toBeInTheDocument()
-    const secs = [...container.querySelectorAll('.secTitle')].map((h) => h.firstChild?.textContent)
-    expect(secs).toEqual(['需求', '原型', '计划', '发布情况'])
-    expect(screen.getByText('2 个活动、4 个任务、8 条故事')).toBeInTheDocument()
-    expect(screen.getByText('8 页，V2.0')).toBeInTheDocument()
-    expect(screen.getByText(/都已发到 Web/)).toBeInTheDocument()
-  })
-
-  it('需求段：画像一句 + 两层活动、四层任务、八条故事', () => {
-    go('/products/qtclass')
-    const { container } = render(<App />)
-    expect(screen.getByText(/快速进入生产流程的学员/)).toBeInTheDocument()
-    expect(container.querySelectorAll('.map .act')).toHaveLength(2)
-    expect(container.querySelectorAll('.task')).toHaveLength(4)
-    expect(container.querySelectorAll('.stories li')).toHaveLength(8)
-  })
-
-  it('原型段：八页都落到原型页锚点，看原型是外链', () => {
-    go('/products/qtclass')
-    const { container } = render(<App />)
-    const hrefs = [...container.querySelectorAll('.parts a')].map((a) => a.getAttribute('href'))
-    expect(hrefs).toEqual([
-      'qtclass/prototype-lite.html#p1',
-      'qtclass/prototype-lite.html#p2',
-      'qtclass/prototype-lite.html#p3',
-      'qtclass/prototype-lite.html#p4',
-      'qtclass/prototype-lite.html#p5',
-      'qtclass/prototype-lite.html#p6',
-      'qtclass/prototype-lite.html#p7',
-      'qtclass/prototype-lite.html#p8',
-    ])
-    expect(screen.getByText('看原型').closest('a')).toHaveAttribute('href', 'qtclass/prototype-lite.html')
-    expect(container.querySelectorAll('button')).toHaveLength(0)
-  })
-
-  it('计划段：九个阶段带优先级，支付项挂在段尾，不是链接', () => {
-    go('/products/qtclass')
-    const { container } = render(<App />)
-    expect(screen.getByText('9 个阶段 · 4 个 P0')).toBeInTheDocument()
-    expect(container.querySelectorAll('.planlist li')).toHaveLength(9)
-    expect(screen.getByText(/等支付云/)).toBeInTheDocument()
-    expect(container.querySelectorAll('.planlist a')).toHaveLength(0)
-    expect(container.querySelectorAll('button')).toHaveLength(0)
-  })
-
-  it('发布情况段：课堂两站都带线上地址，且可点', () => {
-    go('/products/qtclass')
-    const { container } = render(<App />)
-    const links = [...container.querySelectorAll('.stop a.addr')].map((a) => a.getAttribute('href'))
-    expect(links).toEqual([
-      'https://course.cloud.quanttide.com',
-      'https://lite.course.cloud.quanttide.com',
-    ])
-    expect(container.querySelectorAll('.stop.done')).toHaveLength(2)
-  })
-
-  it('不存在的产品给一句话，链接回清单', () => {
-    go('/products/nope')
-    const { container } = render(<App />)
-    expect(screen.getByText('没有这个产品。')).toBeInTheDocument()
-    expect(container.querySelector('.back')).toHaveAttribute('href', '/')
+    expect(container.querySelector('.exitLink')).toHaveAttribute(
+      'href',
+      'https://studio.product.cloud.quanttide.com',
+    )
   })
 })

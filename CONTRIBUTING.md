@@ -43,7 +43,7 @@
 - `src/cli/` — CLI（Rust）
 - `src/studio/` — Studio（Flutter，只渲染）
 - `src/provider/` — 只读数据服务（Go）
-- `src/site/`、`src/lite/` — 站点与轻量端
+- `src/site/`、`src/lite/` — 官网（店招）与餐厅端
 - `docs/` — 产品文档（主文档）
 - `docs/stories/` — 用户故事事实源
 - `assets/data/` — 种子数据（CLI 加工、Studio 渲染）

@@ -37,7 +37,7 @@ src/studio/
 
 ## 数据从哪来
 
-`assets/data/release.json` 由 `src/scripts/gen-versions.mjs` 生成，别手改——改了下次构建就被覆盖。要改站的状态，改 `src/lite/src/data/release.json`；要改组件阶段，改生成器的 `STAGE_NOTE` 与各 scope 的版本文件。
+`assets/data/release.json` 由 `src/scripts/gen-versions.mjs` 生成，别手改——改了下次构建就被覆盖。要改站的状态，改 `assets/data/product/release.json`；要改组件阶段，改生成器的 `STAGE_NOTE` 与各 scope 的版本文件。
 
 **数据不是只从这份快照来。** 工作台先请求服务端 `GET /releases/current`（地址由构建参数 `--dart-define=PROVIDER_BASE_URL=...` 给出），服务端不可达才退回这份快照；侧栏会标明当前是「服务端」还是「只读快照」。
 

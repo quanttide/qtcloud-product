@@ -1,13 +1,18 @@
 import 'package:flutter/material.dart';
 
 import '../data/release_loader.dart';
+import '../models/product_models.dart';
 import '../models/release_models.dart';
 import 'gaps_screen.dart';
+import 'products_screen.dart';
 import 'plan_screen.dart';
 import 'release_screen.dart';
 
-/// 工作台的模块：三屏回答四问。
+/// 工作台的模块：产品档案 + 三屏回答四问。
 enum WorkbenchModule {
+  /// 产品：这组产品有哪几个、各自发到哪了、各自的需求与原型在说什么
+  products,
+
   /// 发布：发出去没有、发得怎么样
   release,
 
@@ -26,7 +31,10 @@ enum WorkbenchModule {
 class WorkbenchScreen extends StatefulWidget {
   final ReleaseOverview overview;
 
-  const WorkbenchScreen({super.key, required this.overview});
+  /// 产品档案（真实业务数据）；为空时「产品」屏只给一句说明
+  final ProductArchive? archive;
+
+  const WorkbenchScreen({super.key, required this.overview, this.archive});
 
   @override
   State<WorkbenchScreen> createState() => _WorkbenchScreenState();
@@ -84,6 +92,9 @@ class _WorkbenchScreenState extends State<WorkbenchScreen> {
                 ),
                 Expanded(
                   child: switch (_module) {
+                    WorkbenchModule.products => widget.archive == null
+                        ? const Center(child: Text('产品档案未载入'))
+                        : ProductsScreen(archive: widget.archive!),
                     WorkbenchModule.release =>
                       ReleaseScreen(overview: widget.overview),
                     WorkbenchModule.gaps => GapsScreen(overview: widget.overview),
@@ -114,6 +125,13 @@ class _Nav extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          _NavItem(
+            itemKey: const Key('nav-products'),
+            icon: Icons.inventory_2_outlined,
+            label: '产品',
+            selected: selected == WorkbenchModule.products,
+            onTap: () => onSelect(WorkbenchModule.products),
+          ),
           _NavItem(
             itemKey: const Key('nav-release'),
             icon: Icons.rocket_launch_outlined,

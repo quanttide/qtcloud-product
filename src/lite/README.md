@@ -1,6 +1,6 @@
 # 量潮产品云 Lite
 
-量潮产品云轻量端（lite），React + Vite + TypeScript，与 `src/site` 同构。页面与数据契约待定位后接入；定位见 [docs/intro/index.md](docs/intro/index.md)——手机上的只读镜像，不放任何会改变状态的操作。
+量潮产品云餐厅端（lite），React + Vite + TypeScript。给员工和客户的 C 端：一页讲清四个端位、两层关系与配方在四个位置的流转，不摆厨房的版本、图纸与排期。定位见 [docs/intro/index.md](docs/intro/index.md)。
 
 ## 开发
 
@@ -13,11 +13,13 @@ npm test
 npm run preview
 ```
 
+`npm run build` 的 `prebuild` 会先跑 `src/scripts/gen-versions.mjs`：组件版本写 site 与 studio 两处，发布轨道读 `src/studio/assets/data/product/release.json`。lite 自己不持数据。
+
 ## 结构
 
 ```
 src/
-├── App.tsx          # 首屏
+├── App.tsx          # 一页架构说明（内容与数据都在这一份里）
 ├── App.css / index.css
 ├── main.tsx         # 入口文件
 └── vite-env.d.ts    # Vite 类型声明

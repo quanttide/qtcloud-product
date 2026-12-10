@@ -16,11 +16,11 @@
 
 ## 谁改这个号
 
-人改，不由脚本推。脚本只读：`src/scripts/gen-versions.mjs` 把 `VERSION` 读进 site 与小程序的数据里。
+人改，不由脚本推。脚本只读：`src/scripts/gen-versions.mjs` 把 `VERSION` 读进 site 与 studio 的数据里（lite 不再持数据）。
 
 改的时候两处一起动：`VERSION` 与根 `CHANGELOG.md` 顶部条目。
 
 ## 现状（0.1.0-beta.7）
 
-- 已经是 beta：五面分工写定，各 scope 四分区齐全，四个面上线（官网、工作台、服务端、小程序），前三者有行为测试
+- 已经是 beta：五面分工写定，各 scope 四分区齐全，四个面上线（官网、工作台、服务端、餐厅端），前三者有行为测试
 - 还不能到 0.1.0：命令行的 `release` 五命令调用即返回「尚未实现」，同一条发布从终端发不起来

@@ -4,8 +4,12 @@
 
 | 字段 | 正本 |
 |---|---|
-| 站（渠道）与状态、备注 | `src/lite/src/data/release.json` |
-| 组件版本与阶段 | `VERSION` 与各 scope 的版本文件，口径写在 `src/scripts/gen-versions.mjs` 的 `STAGE_NOTE` |
+| 站（渠道）与状态、备注 | `assets/data/product/release.json` |
+| 组件版本与阶段 | `VERSION` 与各 scope 的版本文件，口径写在 `src/scripts/gen-versions.mjs` 的 `STAGE_NOTE`，生成到 `assets/data/product/versions.json` |
+| 产品清单 | `assets/data/product/products.json` |
+| 需求（画像 + 活动/任务/故事） | `assets/data/product/requirement.json` |
+| 原型（版本 + 页清单 + 原型页） | `assets/data/product/prototype.json`，原型页在 `assets/prototype/` |
+| 迭代计划快照 | `assets/data/product/plan.json` |
 
 生成器把两者合成一份 `src/studio/assets/data/release.json`，工作台只解析与渲染。事实只有一处，工作台不加工、不缓存。
 
@@ -22,9 +26,21 @@
 
 | 模型 | 字段 |
 |---|---|
-| `Station` | `no`（发布序号）/ `name` / `state`（`done` 已发、`pending` 未发）/ `at`（发版月-日，未发为空） |
+| `Station` | `no`（发布序号）/ `name` / `state`（`done` 已发、`pending` 未发）/ `at`（发版月-日，未发为空）/ `url`（线上地址，有就给地址） |
 | `Component` | `name` / `scope` / `ver` / `stage`（1 设计 / 2 实现 / 3 验收 / 4 上线）/ `note`（阶段依据） |
 | `ReleaseOverview` | `product`（产品级版本）/ `stationsUpdatedAt` / `stations` / `stationsNote` / `components` |
+
+产品档案那一屏另有一套模型（`lib/models/product_models.dart`，读 `lib/data/product_loader.dart`）：
+
+| 模型 | 字段 |
+|---|---|
+| `ProductEntry` | `id` / `name` |
+| `ProductVersions` / `ProductPart` | `product`（产品级版本）/ `parts`（`name` / `scope` / `ver` / `stage`），`verdict` 由阶段极值派生 |
+| `StoryMap` / `Activity` / `TaskItem` | `portrait` / `activities`（`name` / `desc` / `tasks`（`name` / `stories`）），`verdict` 报活动/任务/故事数 |
+| `PrototypeInfo` / `ProtoScreen` | `ver` / `preview`（原型页相对路径）/ `screens`（`name` / `view` / `url?`） |
+| `PlanInfo` / `PlanPhase` | `updatedAt` / `phases`（`name` / `pri` / `note`）/ `pending` |
+| `StationTrack` | `updatedAt` / `stations` / `note`，`verdict` 报已发与还差几站 |
+| `ProductArchive` | 上面六份按产品 id 聚合；`hasStructure(id)` 只在产品云自己那一份为真 |
 
 派生的两个判据写在模型里，不在页面里各算一遍：
 

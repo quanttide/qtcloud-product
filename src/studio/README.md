@@ -13,9 +13,16 @@ flutter build web       # 构建
 
 ## 数据
 
-先读服务端 `GET /releases/current`，不可达才退回 `assets/data/release.json` 快照。
-快照由 `src/scripts/gen-versions.mjs` 生成，勿手改：站取自 `src/lite/src/data/release.json`，
+发布现状先读服务端 `GET /releases/current`，不可达才退回 `assets/data/release.json` 快照；
+快照由 `src/scripts/gen-versions.mjs` 生成，勿手改：站取自 `assets/data/product/release.json`，
 组件版本与阶段取自各 scope 的版本文件。
+
+产品档案（清单、结构、需求、原型、计划、发布轨道）在 `assets/data/product/`，是真实业务数据，
+从 lite 迁来；`versions.json` 同样由生成器写。改了数据要重新跑一次生成器再构建：
+
+```bash
+node ../scripts/gen-versions.mjs   # 在 src/lite 下用 npm run gen:data 亦可
+```
 
 服务端地址用构建参数给，不给就是纯只读快照（批准/打回按钮不可点）：
 

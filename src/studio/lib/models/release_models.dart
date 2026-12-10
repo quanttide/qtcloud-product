@@ -24,11 +24,15 @@ class Station {
   /// 发版日期（月-日），未发为 null
   final String? at;
 
+  /// 站的线上地址（有了就给地址，代替日期）
+  final String? url;
+
   const Station({
     required this.no,
     required this.name,
     required this.state,
     this.at,
+    this.url,
   });
 
   bool get done => state == 'done';
@@ -38,6 +42,7 @@ class Station {
         name: json['name'] as String,
         state: json['state'] as String,
         at: json['at'] as String?,
+        url: json['url'] as String?,
       );
 }
 
