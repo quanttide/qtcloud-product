@@ -1,134 +1,149 @@
+import { useState } from 'react'
 import './App.css'
 
-// lite 是餐厅：这一端只讲清「你是谁、能拿到什么」，不摆厨房的版本、图纸与排期。
-// 页面内容以创始人在 CEO 办公室的口述为准（端位、门店与中央厨房、餐厅与厨房、配方、每朵云治哪种混乱）。
-// 内部事实（组件版本、需求、原型、计划、发布轨道）在 studio，不在这一端。
+// lite 是餐厅：只画两级关系，不做第二份说明。
+// 一级「门店与中央厨房」＝产品之间的关系；二级「餐厅与后厨」＝一家门店内部的组成关系。
+// 两幅图里没有文案段落：位置、连线、箭头本身就是内容，标签只标名字与角色。
+// 这是壳，不随某一版的说法变——四朵云各治什么混乱、配方怎么流转、客户是谁，都是暂定表述，不画进来。
 
-type Role = { name: string; who: string; what: string }
-type Pair = { left: string; right: string; chain: string }
+const STORES = ['量潮数据', '量潮课堂', '量潮咨询', '量潮云']
+const CLOUDS = ['数据云', '编程云', 'DevOps 云', '产品云', '…']
 
-const ROLES: Role[] = [
-  { name: 'site', who: '来访的人', what: '静态宣传站，一组产品的店招：这组是什么、进去看什么' },
-  { name: 'lite', who: '员工与客户', what: 'C 端，餐厅：上架的是能直接用的东西，每一份都能追到厨房里的某个配方' },
-  { name: 'studio', who: '企业', what: 'B 端，厨房：照着配方加工，配方与图纸都在这里' },
-  { name: 'cli', who: 'AI', what: '给 AI 取货用，照着说明抄一遍就能拿到最新数据' },
-]
+const PILL_W = 74
+const PILL_GAP = 9
 
-const PAIRS: Pair[] = [
-  {
-    left: '门店与中央厨房',
-    right: '量潮数据、量潮课堂、量潮咨询、量潮云 是门店；一朵朵云是中央厨房',
-    chain: '供货链：中央厨房按配方生产，门店把它摆出来卖',
-  },
-  {
-    left: '餐厅与厨房',
-    right: '每组里 studio 是厨房、lite 是餐厅、site 是店招',
-    chain: '交付链：厨房加工，餐厅端上桌',
-  },
-]
-
-const FLOW = [
-  { at: '云里', what: '被写下', note: '工艺，规范固化下来的那一份' },
-  { at: '门店', what: '上架', note: '商品，摆在量潮数据、课堂、咨询、云上' },
-  { at: 'studio', what: '照着做', note: '加工对象，企业侧按配方交付' },
-  { at: 'lite', what: '交出去', note: '交付物，员工与客户直接拿去用' },
-]
-
-const CLOUDS = [
-  { name: '数据云', chaos: '加工数据时散落的历史规范', fix: '固化成标准化厨房，菜谱与成品都留下' },
-  { name: '编程云', chaos: 'AI 写的代码越来越多、越来越乱', fix: '理清大型系统里代码与结构的关系' },
-  { name: 'DevOps 云', chaos: '研发流程各做各的自动化', fix: '把从本地到云端上线这一段串成一条线' },
-  { name: '产品云', chaos: '产品多到架构本身讲不清', fix: '元层：先把产品之间是什么关系讲明白', self: true },
-]
-
-function Section({ name, verdict, children }: { name: string; verdict: string; children: React.ReactNode }) {
+/** 一级：门店在上，中央厨房在下，箭头朝上＝供货上架 */
+function Stores({ selected, onSelect }: { selected: string | null; onSelect: (name: string) => void }) {
   return (
-    <section className="sec">
-      <h2 className="secTitle">
-        {name}
-        <span className="verdict">{verdict}</span>
-      </h2>
-      {children}
-    </section>
+    <svg
+      className="diagram"
+      viewBox="0 0 352 210"
+      role="img"
+      aria-label="门店与中央厨房：量潮数据、量潮课堂、量潮咨询、量潮云 在上一层，数据云、编程云、DevOps 云、产品云 在下一层，箭头由下向上"
+    >
+      <rect className="band" x="0" y="6" width="352" height="64" rx="12" />
+      <text className="bandName" x="14" y="24">门店</text>
+      {STORES.map((name, i) => {
+        const x = 14 + i * (PILL_W + PILL_GAP)
+        const on = selected === name
+        return (
+          <g
+            key={name}
+            className={on ? 'node on' : 'node'}
+            tabIndex={0}
+            role="button"
+            aria-pressed={on}
+            onClick={() => onSelect(name)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') onSelect(name)
+            }}
+          >
+            <rect className="pill" x={x} y={32} width={PILL_W} height={26} rx={13} />
+            <text className="pillText" x={x + PILL_W / 2} y={49} textAnchor="middle">
+              {name}
+            </text>
+          </g>
+        )
+      })}
+
+      {STORES.map((name, i) => {
+        const cx = 14 + i * (PILL_W + PILL_GAP) + PILL_W / 2
+        return (
+          <g key={`up-${name}`} className="flow">
+            <line x1={cx} y1={106} x2={cx} y2={80} />
+            <path d={`M${cx - 4} 86 L${cx} 77 L${cx + 4} 86`} />
+          </g>
+        )
+      })}
+
+      <rect className="band" x="0" y="128" width="352" height="64" rx="12" />
+      <text className="bandName" x="14" y="146">中央厨房</text>
+      {CLOUDS.map((name, i) => {
+        const x = 14 + i * 68
+        return (
+          <g key={name} className="node quiet">
+            <rect className="pill" x={x} y={154} width={62} height={26} rx={13} />
+            <text className="pillText" x={x + 31} y={171} textAnchor="middle">
+              {name}
+            </text>
+          </g>
+        )
+      })}
+    </svg>
+  )
+}
+
+/** 二级：一家门店的内部——店招带人进餐厅，后厨在后面做，事实只在一处 */
+function Inside() {
+  return (
+    <svg
+      className="diagram"
+      viewBox="0 0 340 196"
+      role="img"
+      aria-label="一家门店内部：site 店招通向 lite 餐厅，studio 后厨从后面供餐，cli 给 AI 取货，四者共用 provider 的事实"
+    >
+      <rect className="band" x="0" y="14" width="340" height="56" rx="12" />
+      <g className="node quiet">
+        <rect className="pill" x="12" y="30" width="78" height="30" rx="15" />
+        <text className="pillText" x="51" y="43" textAnchor="middle">site</text>
+        <text className="roleText" x="51" y="54" textAnchor="middle">店招</text>
+      </g>
+      <g className="flow">
+        <line x1="94" y1="45" x2="124" y2="45" />
+        <path d="M118 41 L127 45 L118 49" />
+      </g>
+      <g className="node on">
+        <rect className="pill" x="130" y="30" width="104" height="30" rx="15" />
+        <text className="pillText" x="182" y="43" textAnchor="middle">lite</text>
+        <text className="roleText" x="182" y="54" textAnchor="middle">餐厅</text>
+      </g>
+
+      <g className="flow">
+        <line x1="182" y1="94" x2="182" y2="66" />
+        <path d="M178 72 L182 63 L186 72" />
+      </g>
+      <g className="node">
+        <rect className="pill" x="130" y="96" width="104" height="30" rx="15" />
+        <text className="pillText" x="182" y="109" textAnchor="middle">studio</text>
+        <text className="roleText" x="182" y="120" textAnchor="middle">后厨</text>
+      </g>
+
+      <g className="flow">
+        <line x1="286" y1="150" x2="286" y2="128" />
+        <path d="M282 134 L286 125 L290 134" />
+      </g>
+      <g className="node quiet">
+        <rect className="pill" x="248" y="96" width="76" height="30" rx="15" />
+        <text className="pillText" x="286" y="109" textAnchor="middle">cli</text>
+        <text className="roleText" x="286" y="120" textAnchor="middle">给 AI</text>
+      </g>
+
+      <rect className="band solid" x="0" y="150" width="340" height="34" rx="12" />
+      <text className="pillText soft" x="170" y="171" textAnchor="middle">provider · 事实只存一份</text>
+    </svg>
   )
 }
 
 function App() {
+  const [store, setStore] = useState<string | null>(null)
+
   return (
     <main className="page">
-      <header className="head">
-        <h1>产品架构</h1>
-        <p className="verdict big">同一份配方：在云里写下，在门店上架，在厨房照着做，在餐厅交给你</p>
-      </header>
+      <figure className="fig">
+        <Stores selected={store} onSelect={setStore} />
+        <figcaption>
+          <span className="cap">门店与中央厨房</span>
+          <span className="capSub">产品之间</span>
+        </figcaption>
+      </figure>
 
-      <Section name="四个端位" verdict="四个端位接同一份事实，各接待一类人">
-        <ul className="roles">
-          {ROLES.map((r) => (
-            <li key={r.name} className={r.name === 'lite' ? 'role here' : 'role'}>
-              <span className="roleHead">
-                <code className="roleName">{r.name}</code>
-                <span className="roleWho">{r.who}</span>
-              </span>
-              <span className="roleWhat">{r.what}</span>
-            </li>
-          ))}
-        </ul>
-        <p className="note">四者共同接入 provider：事实只存一份，端位只决定给谁看。</p>
-      </Section>
-
-      <Section name="两层关系" verdict="两对关系主体不同，不能压成一层">
-        <ul className="pairs">
-          {PAIRS.map((p) => (
-            <li key={p.left} className="pair">
-              <span className="pairName">{p.left}</span>
-              <span className="pairBody">{p.right}</span>
-              <span className="pairChain">{p.chain}</span>
-            </li>
-          ))}
-        </ul>
-      </Section>
-
-      <Section name="配方" verdict="唯一的跨层交接物，在四个位置流转">
-        <ol className="flow">
-          {FLOW.map((f, i) => (
-            <li key={f.at} className="step">
-              <span className="stepNo">{i + 1}</span>
-              <span className="stepAt">{f.at}</span>
-              <span className="stepWhat">{f.what}</span>
-              <span className="stepNote">{f.note}</span>
-            </li>
-          ))}
-        </ol>
-        <p className="note">
-          餐厅不生产：上架的每一份都要能追到厨房里的某个配方。厨房不接待：面向企业的加工动作不上 lite。改配方两处同时变。
-        </p>
-      </Section>
-
-      <Section name="每朵云治一种混乱" verdict="云不是产品线，是治理单元">
-        <ul className="clouds">
-          {CLOUDS.map((c) => (
-            <li key={c.name} className={c.self ? 'cloud self' : 'cloud'}>
-              <span className="cloudName">{c.name}</span>
-              <span className="cloudChaos">{c.chaos}</span>
-              <span className="cloudFix">{c.fix}</span>
-            </li>
-          ))}
-        </ul>
-        <p className="note">量潮云同时是四家门店之一：它摆出来的是工具，不是配方。</p>
-      </Section>
-
-      <Section name="客户与验收" verdict="客户是企业或团队，不是个人">
-        <p className="body">
-          量潮科技自己是第一个企业用户；量潮实训基地是第一个外部企业用户，整套架构在它那里验收。
-        </p>
-      </Section>
-
-      <footer className="exit">
-        <span className="exitText">版本、阶段、需求、原型、排期、发布轨道属于厨房，都在工作台。</span>
-        <a className="exitLink" href="https://studio.product.cloud.quanttide.com">
-          studio.product.cloud.quanttide.com
-        </a>
-      </footer>
+      <figure className="fig">
+        <Inside />
+        <figcaption>
+          <span className="cap">餐厅与后厨</span>
+          <span className="capSub">{store ? `产品之内 · ${store}` : '产品之内'}</span>
+        </figcaption>
+      </figure>
     </main>
   )
 }

@@ -1,296 +1,130 @@
-/* 一页讲完架构：每段一行结论 + 一块可扫的内容，纸色，不用卡片堆 */
+/* 一页两幅关系图：位置与箭头说话，标签只标名字与角色 */
 .page {
-  width: min(34rem, 100%);
+  width: min(36rem, 100%);
   margin: 0 auto;
-  padding: 1.4rem 1.1rem 3rem;
+  padding: 1.6rem 1rem 2.4rem;
   min-height: 100vh;
 }
 
-.head {
-  padding-bottom: 1rem;
-}
-
-.head h1 {
+.fig {
   margin: 0;
-  font-size: 1.55rem;
-  font-weight: 800;
-  letter-spacing: -0.01em;
-  color: #3f4a45;
 }
 
-/* 结论句：每段最重要的一行，比正文重、比标题轻 */
-.verdict {
+.fig + .fig {
+  margin-top: 1.5rem;
+}
+
+.diagram {
   display: block;
-  margin-top: 0.3rem;
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: #8b8574;
+  width: 100%;
+  height: auto;
+  overflow: visible;
 }
 
-.verdict.big {
-  margin-top: 0.45rem;
-  font-size: 0.95rem;
-  line-height: 1.55;
+/* 层：一层一块底色，读起来是上下关系，不是两张卡 */
+.band {
+  fill: #f4f1e9;
+}
+
+.band.solid {
+  fill: #efeae0;
+}
+
+.bandName {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  fill: #a8a091;
+}
+
+/* 节点：默认白底细边；选中当前门店才加重 */
+.pill {
+  fill: #ffffff;
+  stroke: #e3ddd0;
+  stroke-width: 1;
+}
+
+.node.on .pill {
+  fill: #fbf9f3;
+  stroke: #b39a63;
+  stroke-width: 1.6;
+}
+
+.node.quiet .pill {
+  fill: #ffffff;
+  stroke: #e8e3d8;
+}
+
+.pillText {
+  font-size: 11px;
+  font-weight: 600;
+  fill: #2b332f;
+  pointer-events: none;
+}
+
+.pillText.soft {
+  font-size: 10px;
+  font-weight: 600;
+  fill: #8b8574;
+}
+
+.roleText {
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  fill: #a8a091;
+  pointer-events: none;
+}
+
+/* 关系：箭头只表示一件事——谁供给谁 */
+.flow line,
+.flow path {
+  stroke: #c9c0ad;
+  stroke-width: 1.2;
+  fill: none;
+}
+
+.flow.faint line {
+  stroke-dasharray: 3 4;
+  opacity: 0.7;
+}
+
+.flowLabel {
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  fill: #b3aca0;
+}
+
+/* 可点的门店：鼠标与键盘都给可见反馈 */
+.node[role='button'] {
+  cursor: pointer;
+}
+
+.node[role='button']:focus {
+  outline: none;
+}
+
+.node[role='button']:focus-visible .pill {
+  stroke: #8a6f34;
+  stroke-width: 2;
+}
+
+figcaption {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding-top: 0.5rem;
+}
+
+.cap {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
   color: #6f5f3a;
 }
 
-/* ── 段：一页铺开六段，段与段用细线隔 ── */
-.sec {
-  margin-top: 1.1rem;
-  padding-top: 1.1rem;
-  border-top: 1px solid #f1eee6;
-}
-
-.secTitle {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.7rem;
-  margin: 0;
-  font-size: 0.8rem;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  color: #8b8574;
-}
-
-.secTitle .verdict {
-  margin: 0;
-  font-size: 0.78rem;
-  font-weight: 700;
-  text-align: right;
+.capSub {
+  font-size: 9px;
+  letter-spacing: 0.08em;
   color: #b3aca0;
-}
-
-.note {
-  font-size: 0.82rem;
-  line-height: 1.6;
-  color: #9aa29c;
-}
-
-.body {
-  font-size: 0.9rem;
-  line-height: 1.7;
-  color: #4b554f;
-}
-
-/* ── 四个端位：一行一个，lite 自己加重 ── */
-.roles {
-  list-style: none;
-  margin: 0.6rem 0 0.2rem;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.role {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  padding: 0.8rem 0.9rem;
-  border: 1px solid #efece4;
-  border-radius: 0.8rem;
-  background: #fff;
-}
-
-.role.here {
-  border-color: #d8cba7;
-  background: #fbf9f3;
-}
-
-.roleHead {
-  display: flex;
-  align-items: baseline;
-  gap: 0.55rem;
-}
-
-.roleName {
-  font-size: 0.82rem;
-  font-weight: 800;
-  color: #8a6f34;
-  background: transparent;
-}
-
-.roleWho {
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: #4b554f;
-}
-
-.roleWhat {
-  font-size: 0.82rem;
-  line-height: 1.6;
-  color: #7a847d;
-}
-
-/* ── 两层关系：两对并列，主体不同 ── */
-.pairs {
-  list-style: none;
-  margin: 0.6rem 0 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-}
-
-.pair {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-  padding: 0.85rem 0.9rem;
-  border-left: 3px solid #d8cba7;
-  border-radius: 0.5rem;
-  background: #fbf9f3;
-}
-
-.pairName {
-  font-size: 0.95rem;
-  font-weight: 800;
-  color: #2b332f;
-}
-
-.pairBody {
-  font-size: 0.82rem;
-  line-height: 1.6;
-  color: #5b655f;
-}
-
-.pairChain {
-  font-size: 0.76rem;
-  color: #9a9384;
-}
-
-/* ── 配方四步：竖着走一遍，序号连起来 ── */
-.flow {
-  list-style: none;
-  margin: 0.7rem 0 0.6rem;
-  padding: 0;
-}
-
-.step {
-  position: relative;
-  display: grid;
-  grid-template-columns: 1.5rem auto 1fr;
-  grid-template-areas:
-    'no at what'
-    'no note note';
-  gap: 0.15rem 0.6rem;
-  padding: 0 0 1rem 0;
-}
-
-.step::before {
-  content: '';
-  position: absolute;
-  left: 0.7rem;
-  top: 1.5rem;
-  bottom: 0.1rem;
-  width: 2px;
-  background: repeating-linear-gradient(180deg, #e2ddd0 0 4px, transparent 4px 8px);
-}
-
-.step:last-child {
-  padding-bottom: 0;
-}
-
-.step:last-child::before {
-  display: none;
-}
-
-.stepNo {
-  grid-area: no;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.5rem;
-  height: 1.5rem;
-  border-radius: 50%;
-  background: #b39a63;
-  font-size: 0.72rem;
-  font-weight: 800;
-  color: #fff;
-}
-
-.stepAt {
-  grid-area: at;
-  font-size: 0.9rem;
-  font-weight: 800;
-  color: #2b332f;
-}
-
-.stepWhat {
-  grid-area: what;
-  font-size: 0.84rem;
-  font-weight: 700;
-  color: #8a6f34;
-}
-
-.stepNote {
-  grid-area: note;
-  font-size: 0.78rem;
-  line-height: 1.55;
-  color: #8b8574;
-}
-
-/* ── 每朵云：治哪种混乱，产品云自己标出元层 ── */
-.clouds {
-  list-style: none;
-  margin: 0.6rem 0 0.2rem;
-  padding: 0;
-}
-
-.cloud {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 0.15rem;
-  padding: 0.7rem 0;
-  border-bottom: 1px solid #f1eee6;
-}
-
-.cloudName {
-  font-size: 0.95rem;
-  font-weight: 800;
-  color: #2b332f;
-}
-
-.cloudChaos {
-  font-size: 0.8rem;
-  line-height: 1.55;
-  color: #7a847d;
-}
-
-.cloudFix {
-  font-size: 0.78rem;
-  line-height: 1.55;
-  color: #a8a091;
-}
-
-.cloud.self .cloudName {
-  color: #8a6f34;
-}
-
-.cloud.self .cloudFix {
-  color: #8a6f34;
-}
-
-/* ── 出口：内部信息在厨房，给一条路径 ── */
-.exit {
-  margin-top: 1.6rem;
-  padding-top: 1rem;
-  border-top: 1px solid #f1eee6;
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-}
-
-.exitText {
-  font-size: 0.78rem;
-  line-height: 1.6;
-  color: #9aa29c;
-}
-
-.exitLink {
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: #8a6f34;
-  overflow-wrap: anywhere;
 }
