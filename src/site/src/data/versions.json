@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T09:53:30.749Z",
+  "generatedAt": "2026-12-11T10:17:40.222Z",
   "product": "0.1.0-beta.8",
   "parts": [
     {
@@ -29,7 +29,7 @@
     {
       "name": "餐厅端",
       "scope": "lite",
-      "ver": "0.1.0-rc.6",
+      "ver": "0.1.0-rc.7",
       "stage": 4
     }
   ],
