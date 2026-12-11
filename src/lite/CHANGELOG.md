@@ -1,5 +1,18 @@
 # CHANGELOG
 
+## [0.1.0] - 2026-12-11
+
+首个正式版：两幅关系图加一条货架，两层 28 个入口上站。
+
+### Added
+
+- 工程初始化（2026-11-04）：React 19 + TypeScript + Vite + ESLint + Vitest，与 `src/site` 同构（对齐 qtclass-lite 脚手架）；首屏轻量端标题一句话
+- 部署工作流 `deploy-lite.yml`：`lite/*` tag 构建后上传 OSS 桶 `qtcloud-product-lite` 并刷新 CDN `lite.product.cloud.quanttide.com`
+- 两幅关系图：门店与中央厨房（产品之间，箭头朝上＝供货上架）、餐厅与后厨（产品之内，site 店招 / lite 餐厅 / studio 后厨 / cli 给 AI / provider 共用）
+- 货架：门店与中央厨房两层，一个主体一行 `site` / `docs` / `lite` / `studio` 四个端位，28 个域名逐个实测；编程云的 docs 与 studio、DevOps 云的 docs、产品云的 docs 域名不存在，留空位写 `—`，不猜地址、不放假链接
+- 点图上任一层的节点（`…` 占位除外），货架里对应那块加重并滚到眼前，其余入口一个都不筛掉
+- README 与 docs（intro / user-guide / dev-guide）描述与代码一致
+
 ## [0.1.0-rc.7] - 2026-12-11
 
 ### 加货架：两层收录 28 个入口，每层 site / docs / lite / studio 四端位
@@ -140,10 +153,3 @@
 - 零按钮、零写请求——它只回答「现在什么状态」
 - 给出「截至」日期，让看到的人知道这是什么时候的事实
 
-## [0.1.0] - 2026-11-04
-
-### Added
-
-- 工程初始化：React 19 + TypeScript + Vite + ESLint + Vitest，与 `src/site` 同构（对齐 qtclass-lite 脚手架）
-- 首屏：轻量端标题一句话
-- 部署工作流 `deploy-lite.yml`：`lite/*` tag 构建后上传 OSS 桶 `qtcloud-product-lite` 并刷新 CDN `lite.product.cloud.quanttide.com`（桶与子域待开通）
