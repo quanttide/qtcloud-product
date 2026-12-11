@@ -1,6 +1,6 @@
 # 量潮产品云 Lite
 
-量潮产品云餐厅端（lite），React + Vite + TypeScript。给员工和客户的 C 端：一页讲清四个端位、两层关系与配方在四个位置的流转，不摆厨房的版本、图纸与排期。定位见 [docs/intro/index.md](docs/intro/index.md)。
+量潮产品云餐厅端（lite），React + Vite + TypeScript。给员工和客户的 C 端：两幅关系图讲清两层关系与产品之内的分工，下面一条货架把两层里每个主体的 `site` / `docs` / `lite` / `studio` 四个端位地址一次给全；不摆厨房的版本、图纸与排期。定位见 [docs/intro/index.md](docs/intro/index.md)。
 
 ## 开发
 
@@ -19,7 +19,7 @@ npm run preview
 
 ```
 src/
-├── App.tsx          # 一页架构说明（内容与数据都在这一份里）
+├── App.tsx          # 两幅关系图加一条货架（内容与数据都在这一份里）
 ├── App.css / index.css
 ├── main.tsx         # 入口文件
 └── vite-env.d.ts    # Vite 类型声明

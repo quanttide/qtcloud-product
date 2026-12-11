@@ -5,12 +5,25 @@ import App from './App'
 
 afterEach(cleanup)
 
-describe('lite：两幅关系图，展示而不告知', () => {
-  it('一页只有两幅图，图注是两级主线', () => {
+/** 评审清单点名要收的 9 个非游戏入口，逐个验在线 */
+const REVIEW = [
+  'lite.data.quanttide.com',
+  'studio.data.quanttide.com',
+  'lite.data.cloud.quanttide.com',
+  'studio.data.cloud.quanttide.com',
+  'lite.product.cloud.quanttide.com',
+  'studio.product.cloud.quanttide.com',
+  'lite.cloud.quanttide.com',
+  'lite.code.cloud.quanttide.com',
+  'docs.data.cloud.quanttide.com',
+]
+
+describe('lite：两幅关系图加一条货架，展示而不告知', () => {
+  it('一页只有两幅图，图注是两级主线，货架另起一节', () => {
     const { container } = render(<App />)
     expect(container.querySelectorAll('.diagram')).toHaveLength(2)
     const caps = [...container.querySelectorAll('.cap')].map((c) => c.textContent)
-    expect(caps).toEqual(['门店与中央厨房', '餐厅与后厨'])
+    expect(caps).toEqual(['门店与中央厨房', '餐厅与后厨', '货架'])
     expect(container.querySelectorAll('p')).toHaveLength(0)
     expect(container.querySelectorAll('.sec, .role, .cloud, .pair')).toHaveLength(0)
   })
@@ -64,10 +77,68 @@ describe('lite：两幅关系图，展示而不告知', () => {
     expect(screen.getByText('产品之内 · 量潮数据')).toBeInTheDocument()
   })
 
-  it('没有版本号、发布状态与产品清单——那些在工作室', () => {
+  it('没有版本号与发布状态——那些在工作室', () => {
     const { container } = render(<App />)
     expect(container.textContent).not.toMatch(/0\.1\.0|已发|站点|发布轨道/)
     expect(container.querySelectorAll('button')).toHaveLength(0)
-    expect(container.querySelectorAll('a')).toHaveLength(0)
+  })
+})
+
+describe('货架：两层，每层内 site / docs / lite / studio 四个端位', () => {
+  it('层名与图上一致，入口逐个数得清', () => {
+    const { container } = render(<App />)
+    const bands = [...container.querySelectorAll('.bandTitle')].map((t) => t.textContent)
+    expect(bands).toEqual(['门店', '中央厨房'])
+    const counts = [...container.querySelectorAll('.bandCount')].map((t) => t.textContent)
+    expect(counts).toEqual(['16 个入口', '12 个入口'])
+    expect(container.querySelector('.shelf .capSub')).toHaveTextContent('两层 · 28 个入口')
+    expect(container.querySelectorAll('.entry')).toHaveLength(8)
+  })
+
+  it('评审清单点名的 9 个非游戏入口全在，都是 https 外链', () => {
+    const { container } = render(<App />)
+    const links = [...container.querySelectorAll('a')]
+    const hrefs = links.map((a) => a.getAttribute('href'))
+    for (const host of REVIEW) {
+      expect(hrefs).toContain(`https://${host}`)
+    }
+    expect(links).toHaveLength(28)
+    for (const a of links) {
+      expect(a.getAttribute('href')).toMatch(/^https:\/\/[a-z0-9.-]+\.quanttide\.com$/)
+      expect(a).toHaveAttribute('target', '_blank')
+      expect(a.getAttribute('rel')).toContain('noopener')
+      expect(a.textContent).not.toMatch(/^https?:\/\//)
+    }
+  })
+
+  it('没开的端位留空位：写 —，不放假链接', () => {
+    const { container } = render(<App />)
+    const code = container.querySelector('[data-entry="编程云"]')!
+    expect(code.querySelectorAll('a')).toHaveLength(2)
+    expect(code.textContent).toContain('code.cloud.quanttide.com')
+    expect(code.textContent).toContain('lite.code.cloud.quanttide.com')
+    const blanks = [...code.querySelectorAll('.none')].map((s) => s.textContent)
+    expect(blanks).toHaveLength(2)
+    expect([...code.querySelectorAll('.slot dt')].map((t) => t.textContent)).toEqual([
+      'site',
+      'docs',
+      'lite',
+      'studio',
+    ])
+    // 四个空位全站只有这四处
+    expect(container.querySelectorAll('.none')).toHaveLength(4)
+  })
+
+  it('点图上任一层的节点，货架里对应那一块加重，其余不筛掉', () => {
+    const { container } = render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: '数据云' }))
+    expect(container.querySelector('[data-entry="数据云"]')).toHaveClass('on')
+    expect(container.querySelectorAll('.entry.on')).toHaveLength(1)
+    // 八个入口一个都还在
+    expect(container.querySelectorAll('.entry')).toHaveLength(8)
+
+    fireEvent.click(screen.getByRole('button', { name: '量潮咨询' }))
+    expect(container.querySelector('[data-entry="量潮咨询"]')).toHaveClass('on')
+    expect(container.querySelectorAll('.entry.on')).toHaveLength(1)
   })
 })

@@ -1,4 +1,4 @@
-/* 一页两幅关系图：位置与箭头说话，标签只标名字与角色 */
+/* 一页两幅关系图加一条货架：位置与箭头说话，域名就是可点的正文 */
 .page {
   width: min(36rem, 100%);
   margin: 0 auto;
@@ -114,6 +114,119 @@ figcaption {
   align-items: baseline;
   gap: 0.5rem;
   padding-top: 0.5rem;
+}
+
+/* 货架：两层一块底色，跟图上的层同一块颜色；每行四个端位，域名就是可点的正文 */
+.shelfBands {
+  display: grid;
+  gap: 1rem;
+}
+
+.shelfBand {
+  background: #f4f1e9;
+  border-radius: 12px;
+  padding: 0.75rem 0.7rem 0.8rem;
+}
+
+.bandHead {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 0 0 0.55rem;
+  padding: 0 0.15rem;
+}
+
+.bandTitle {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #a8a091;
+}
+
+.bandCount {
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  color: #b3aca0;
+}
+
+.shelfList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.entry {
+  background: #ffffff;
+  border: 1px solid #e3ddd0;
+  border-radius: 10px;
+  padding: 0.6rem 0.7rem 0.55rem;
+}
+
+.entry.on {
+  background: #fbf9f3;
+  border-color: #b39a63;
+  border-width: 1.6px;
+}
+
+.entryName {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: #2b332f;
+  margin-bottom: 0.35rem;
+}
+
+.slots {
+  margin: 0;
+  display: grid;
+  gap: 0.2rem;
+}
+
+.slot {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.slot dt {
+  flex: 0 0 3.2rem;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #a8a091;
+}
+
+.slot dd {
+  margin: 0;
+  min-width: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+  line-height: 1.5;
+  word-break: break-all;
+}
+
+.slot a {
+  color: #2b332f;
+  text-decoration: none;
+  border-bottom: 1px solid #e8e3d8;
+}
+
+.slot a:hover {
+  color: #8a6f34;
+  border-color: #b39a63;
+}
+
+.slot a:focus-visible {
+  outline: 2px solid #8a6f34;
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.none {
+  color: #d3ccbe;
 }
 
 .cap {

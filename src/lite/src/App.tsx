@@ -5,12 +5,45 @@ import './App.css'
 // 一级「门店与中央厨房」＝产品之间的关系；二级「餐厅与后厨」＝一家门店内部的组成关系。
 // 两幅图里没有文案段落：位置、连线、箭头本身就是内容，标签只标名字与角色。
 // 这是壳，不随某一版的说法变——四朵云各治什么混乱、配方怎么流转、客户是谁，都是暂定表述，不画进来。
+// 货架补的是另一件事：这一层具体在哪个地址。两层与图上同名，每层内都是标准的 site / docs / lite / studio。
 
 const STORES = ['量潮数据', '量潮课堂', '量潮咨询', '量潮云']
 const CLOUDS = ['数据云', '编程云', 'DevOps 云', '产品云', '…']
 
 const PILL_W = 74
 const PILL_GAP = 9
+
+// 货架：域名是这一页的正文（出口地址），逐个实测过才写进来。
+// 四个端位缺一个就留空位写 —— 不猜地址、不放假链接；这里不放版本、阶段与排期，那些在工作台。
+type Hosts = { site: string; docs: string | null; lite: string; studio: string | null }
+type Entry = { name: string; hosts: Hosts }
+
+const SLOTS: (keyof Hosts)[] = ['site', 'docs', 'lite', 'studio']
+
+const SHELF: { band: string; items: Entry[] }[] = [
+  {
+    band: '门店',
+    items: [
+      { name: '量潮数据', hosts: { site: 'data.quanttide.com', docs: 'docs.data.quanttide.com', lite: 'lite.data.quanttide.com', studio: 'studio.data.quanttide.com' } },
+      { name: '量潮课堂', hosts: { site: 'class.quanttide.com', docs: 'docs.class.quanttide.com', lite: 'lite.class.quanttide.com', studio: 'studio.class.quanttide.com' } },
+      { name: '量潮咨询', hosts: { site: 'consult.quanttide.com', docs: 'docs.consult.quanttide.com', lite: 'lite.consult.quanttide.com', studio: 'studio.consult.quanttide.com' } },
+      { name: '量潮云', hosts: { site: 'cloud.quanttide.com', docs: 'docs.cloud.quanttide.com', lite: 'lite.cloud.quanttide.com', studio: 'studio.cloud.quanttide.com' } },
+    ],
+  },
+  {
+    band: '中央厨房',
+    items: [
+      { name: '数据云', hosts: { site: 'data.cloud.quanttide.com', docs: 'docs.data.cloud.quanttide.com', lite: 'lite.data.cloud.quanttide.com', studio: 'studio.data.cloud.quanttide.com' } },
+      { name: '编程云', hosts: { site: 'code.cloud.quanttide.com', docs: null, lite: 'lite.code.cloud.quanttide.com', studio: null } },
+      { name: 'DevOps 云', hosts: { site: 'devops.cloud.quanttide.com', docs: null, lite: 'lite.devops.cloud.quanttide.com', studio: 'studio.devops.cloud.quanttide.com' } },
+      { name: '产品云', hosts: { site: 'product.cloud.quanttide.com', docs: null, lite: 'lite.product.cloud.quanttide.com', studio: 'studio.product.cloud.quanttide.com' } },
+    ],
+  },
+]
+
+const countBand = (band: { items: Entry[] }) =>
+  band.items.reduce((n, e) => n + SLOTS.filter((s) => e.hosts[s]).length, 0)
+const SHELF_TOTAL = SHELF.reduce((n, b) => n + countBand(b), 0)
 
 /** 一级：门店在上，中央厨房在下，箭头朝上＝供货上架 */
 function Stores({ selected, onSelect }: { selected: string | null; onSelect: (name: string) => void }) {
@@ -60,8 +93,30 @@ function Stores({ selected, onSelect }: { selected: string | null; onSelect: (na
       <text className="bandName" x="14" y="146">中央厨房</text>
       {CLOUDS.map((name, i) => {
         const x = 14 + i * 68
+        const known = name !== '…'
+        const on = selected === name
+        if (!known) {
+          return (
+            <g key={name} className="node quiet">
+              <rect className="pill" x={x} y={154} width={62} height={26} rx={13} />
+              <text className="pillText" x={x + 31} y={171} textAnchor="middle">
+                {name}
+              </text>
+            </g>
+          )
+        }
         return (
-          <g key={name} className="node quiet">
+          <g
+            key={name}
+            className={on ? 'node on' : 'node'}
+            tabIndex={0}
+            role="button"
+            aria-pressed={on}
+            onClick={() => onSelect(name)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') onSelect(name)
+            }}
+          >
             <rect className="pill" x={x} y={154} width={62} height={26} rx={13} />
             <text className="pillText" x={x + 31} y={171} textAnchor="middle">
               {name}
@@ -124,13 +179,77 @@ function Inside() {
   )
 }
 
+/** 货架：两层与图上同名，每层内四个端位。域名就是可点的正文 */
+function Shelf({ selected }: { selected: string | null }) {
+  return (
+    <figure className="fig shelf">
+      <div className="shelfBands">
+        {SHELF.map((band) => (
+          <section className="shelfBand" key={band.band}>
+            <h2 className="bandHead">
+              <span className="bandTitle">{band.band}</span>
+              <span className="bandCount">{countBand(band)} 个入口</span>
+            </h2>
+            <ul className="shelfList">
+              {band.items.map((item) => (
+                <li
+                  className={selected === item.name ? 'entry on' : 'entry'}
+                  key={item.name}
+                  data-entry={item.name}
+                >
+                  <span className="entryName">{item.name}</span>
+                  <dl className="slots">
+                    {SLOTS.map((slot) => {
+                      const host = item.hosts[slot]
+                      return (
+                        <div className="slot" key={slot}>
+                          <dt>{slot}</dt>
+                          <dd>
+                            {host ? (
+                              <a href={`https://${host}`} target="_blank" rel="noreferrer noopener">
+                                {host}
+                              </a>
+                            ) : (
+                              <span className="none" aria-label={`${slot} 未开`}>
+                                —
+                              </span>
+                            )}
+                          </dd>
+                        </div>
+                      )
+                    })}
+                  </dl>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+      <figcaption>
+        <span className="cap">货架</span>
+        <span className="capSub">
+          两层 · {SHELF_TOTAL} 个入口
+        </span>
+      </figcaption>
+    </figure>
+  )
+}
+
 function App() {
   const [store, setStore] = useState<string | null>(null)
+
+  // 点图上任一层的节点：货架里对应那一块加重并滚到看得见的地方，其余入口一个都不筛掉
+  const select = (name: string) => {
+    setStore(name)
+    document
+      .querySelector(`[data-entry="${name}"]`)
+      ?.scrollIntoView?.({ block: 'nearest' })
+  }
 
   return (
     <main className="page">
       <figure className="fig">
-        <Stores selected={store} onSelect={setStore} />
+        <Stores selected={store} onSelect={select} />
         <figcaption>
           <span className="cap">门店与中央厨房</span>
           <span className="capSub">产品之间</span>
@@ -144,6 +263,8 @@ function App() {
           <span className="capSub">{store ? `产品之内 · ${store}` : '产品之内'}</span>
         </figcaption>
       </figure>
+
+      <Shelf selected={store} />
     </main>
   )
 }
