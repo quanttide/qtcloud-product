@@ -18,14 +18,48 @@ const REVIEW = [
   'docs.data.cloud.quanttide.com',
 ]
 
-describe('lite：两幅关系图加一条货架，展示而不告知', () => {
-  it('一页只有两幅图，图注是两级主线，货架另起一节', () => {
+const toList = () => fireEvent.click(screen.getByRole('button', { name: '清单' }))
+const toArch = () => fireEvent.click(screen.getByRole('button', { name: '架构' }))
+
+describe('lite 两页：架构与清单，底部两个标签切换', () => {
+  it('默认落在架构页：顶上一行写页名，底下两个标签，当前页只有架构', () => {
+    const { container } = render(<App />)
+    expect(container.querySelector('.topTitle')).toHaveTextContent('架构')
+    const tabs = [...container.querySelectorAll('.tab')].map((t) => t.textContent)
+    expect(tabs).toEqual(['架构', '清单'])
+    expect(screen.getByRole('button', { name: '架构' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('button', { name: '清单' })).not.toHaveAttribute('aria-current')
+    expect(container.querySelectorAll('.diagram')).toHaveLength(2)
+    expect(container.querySelector('.shelf')).toBeNull()
+  })
+
+  it('切到清单页：两幅图收起，货架出来，顶上一行跟着换', () => {
+    const { container } = render(<App />)
+    toList()
+    expect(container.querySelector('.topTitle')).toHaveTextContent('清单')
+    expect(screen.getByRole('button', { name: '清单' })).toHaveAttribute('aria-current', 'page')
+    expect(container.querySelectorAll('.diagram')).toHaveLength(0)
+    expect(container.querySelector('.shelf')).toBeInTheDocument()
+    toArch()
+    expect(container.querySelectorAll('.diagram')).toHaveLength(2)
+    expect(container.querySelector('.shelf')).toBeNull()
+  })
+
+  it('两页都没有段落文字', () => {
+    const { container } = render(<App />)
+    expect(container.querySelectorAll('p')).toHaveLength(0)
+    toList()
+    expect(container.querySelectorAll('p')).toHaveLength(0)
+    expect(container.querySelectorAll('.sec, .role, .cloud, .pair')).toHaveLength(0)
+  })
+})
+
+describe('架构页：两幅关系图，展示而不告知', () => {
+  it('一页两幅图，图注是两级主线', () => {
     const { container } = render(<App />)
     expect(container.querySelectorAll('.diagram')).toHaveLength(2)
     const caps = [...container.querySelectorAll('.cap')].map((c) => c.textContent)
-    expect(caps).toEqual(['门店与中央厨房', '餐厅与后厨', '货架'])
-    expect(container.querySelectorAll('p')).toHaveLength(0)
-    expect(container.querySelectorAll('.sec, .role, .cloud, .pair')).toHaveLength(0)
+    expect(caps).toEqual(['门店与中央厨房', '餐厅与后厨'])
   })
 
   it('一级：四家门店在上层，中央厨房在下层，箭头由下向上', () => {
@@ -80,13 +114,16 @@ describe('lite：两幅关系图加一条货架，展示而不告知', () => {
   it('没有版本号与发布状态——那些在工作室', () => {
     const { container } = render(<App />)
     expect(container.textContent).not.toMatch(/0\.1\.0|已发|站点|发布轨道/)
-    expect(container.querySelectorAll('button')).toHaveLength(0)
+    // 只有底部两个标签是 <button>，图上节点是 role="button" 的 <g>
+    expect(container.querySelectorAll('button')).toHaveLength(2)
+    expect(container.querySelectorAll('.tab')).toHaveLength(2)
   })
 })
 
-describe('货架：两层，每层内 site / docs / lite / studio 四个端位', () => {
+describe('清单页：两层货架，每层内 site / docs / lite / studio 四个端位', () => {
   it('层名与图上一致，入口逐个数得清', () => {
     const { container } = render(<App />)
+    toList()
     const bands = [...container.querySelectorAll('.bandTitle')].map((t) => t.textContent)
     expect(bands).toEqual(['门店', '中央厨房'])
     const counts = [...container.querySelectorAll('.bandCount')].map((t) => t.textContent)
@@ -97,6 +134,7 @@ describe('货架：两层，每层内 site / docs / lite / studio 四个端位',
 
   it('评审清单点名的 9 个非游戏入口全在，都是 https 外链', () => {
     const { container } = render(<App />)
+    toList()
     const links = [...container.querySelectorAll('a')]
     const hrefs = links.map((a) => a.getAttribute('href'))
     for (const host of REVIEW) {
@@ -113,6 +151,7 @@ describe('货架：两层，每层内 site / docs / lite / studio 四个端位',
 
   it('没开的端位留空位：写 —，不放假链接', () => {
     const { container } = render(<App />)
+    toList()
     const code = container.querySelector('[data-entry="编程云"]')!
     expect(code.querySelectorAll('a')).toHaveLength(2)
     expect(code.textContent).toContain('code.cloud.quanttide.com')
@@ -129,15 +168,18 @@ describe('货架：两层，每层内 site / docs / lite / studio 四个端位',
     expect(container.querySelectorAll('.none')).toHaveLength(4)
   })
 
-  it('点图上任一层的节点，货架里对应那一块加重，其余不筛掉', () => {
+  it('架构页点中一家，清单页里对应那一块加重，其余不筛掉', () => {
     const { container } = render(<App />)
     fireEvent.click(screen.getByRole('button', { name: '数据云' }))
+    toList()
     expect(container.querySelector('[data-entry="数据云"]')).toHaveClass('on')
     expect(container.querySelectorAll('.entry.on')).toHaveLength(1)
     // 八个入口一个都还在
     expect(container.querySelectorAll('.entry')).toHaveLength(8)
 
+    toArch()
     fireEvent.click(screen.getByRole('button', { name: '量潮咨询' }))
+    toList()
     expect(container.querySelector('[data-entry="量潮咨询"]')).toHaveClass('on')
     expect(container.querySelectorAll('.entry.on')).toHaveLength(1)
   })
