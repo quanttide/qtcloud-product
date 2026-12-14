@@ -12,7 +12,7 @@
 | GET | `/releases/current` | 当前发布状态（对齐 `assets/data/release.json`） | 200 JSON |
 | GET | `/releases/signoffs` | 全部签核记录，按时间倒序 | 200 JSON 数组 |
 | POST | `/releases/signoffs` | 受理批准或打回，写一条签核记录 | 201 记录 |
-| GET | `/health` | 健康检查 | 200 |
+| GET | `/healthz` | 健康检查 | 200 |
 
 错误码：`400` 请求校验不过；`404` 数据不存在；`409` 该版本已有裁决（响应带 `existing`）；`500` 存储异常或数据损坏。
 

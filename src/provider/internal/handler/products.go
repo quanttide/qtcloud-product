@@ -2,7 +2,7 @@
 //
 // 端点（docs/index.md「API 设计」）：
 //
-//	GET  /health             健康检查（探活用，免鉴权）
+//	GET  /healthz             健康检查（探活用，免鉴权）
 //	GET  /manifest           产品清单（对齐 assets/data/manifest.json）
 //	GET  /products           全部产品完整文档（批量加载）
 //	GET  /products/{name}    单个产品完整文档（与种子数据 JSON 同构，Studio 直接解析）
@@ -51,7 +51,7 @@ func New(store storage.Store, allowedOrigins []string) *Handler {
 // CORS 中间件在最外层：OPTIONS 预检直接放行。
 func (h *Handler) Routes() http.Handler {
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /health", func(w http.ResponseWriter, _ *http.Request) {
+	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusOK)
 	})
 	mux.HandleFunc("GET /manifest", h.manifest)

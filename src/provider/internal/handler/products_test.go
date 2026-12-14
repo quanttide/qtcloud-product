@@ -98,7 +98,7 @@ func get(t *testing.T, url string) (*http.Response, string) {
 
 func TestHealth(t *testing.T) {
 	ts := setupTestServer(t)
-	resp, _ := get(t, ts.URL+"/health")
+	resp, _ := get(t, ts.URL+"/healthz")
 	if resp.StatusCode != http.StatusOK {
 		t.Errorf("health 应返回 200，实际 %d", resp.StatusCode)
 	}
